@@ -5,7 +5,7 @@ import type { AnalysisResult, BreachResult } from '../../types';
 import { Icon } from '../Icon';
 import { Callout } from '../ui/Callout';
 import { CrackTimes } from './CrackTimes';
-import { StrengthMeter } from './StrengthMeter';
+import { Gauge } from '../ui/Gauge';
 
 interface AssessmentSummaryProps {
   result: AnalysisResult;
@@ -32,25 +32,32 @@ export function AssessmentSummary({
   const needsReplacing = verdict.tier <= 2 || Boolean(breach?.found);
   const tier = breach?.found ? 0 : verdict.tier;
 
+  const modelWarning = result.feedback.warning.trim();
+
   return (
     <section className={`assessment tier-${tier}`} aria-labelledby="assessment-title">
       <div className="assessment__main">
-        <div className="assessment__verdict">
-          <h2 id="assessment-title" className="assessment__label">
-            {verdict.label}
-          </h2>
-          {verdict.qualifier ? (
-            <span className="assessment__qualifier">{verdict.qualifier}</span>
-          ) : null}
+        <div className="assessment__head">
+          <Gauge filled={tier + 1} size={88} />
+          <div className="assessment__title">
+            <h2 id="assessment-title" className="assessment__label">
+              {breach?.found ? 'Breached' : verdict.label}
+            </h2>
+            <p className="assessment__sub">
+              {verdict.qualifier ? `${verdict.qualifier}. ` : ''}
+              Strength {tier + 1} of 5
+            </p>
+          </div>
         </div>
 
-        <StrengthMeter
-          tier={verdict.tier}
-          qualifier={verdict.qualifier}
-          zxcvbnScore={result.score}
-        />
-
         <p className="assessment__explanation">{verdict.explanation}</p>
+
+        {modelWarning ? (
+          <p className="assessment__warning">
+            <Icon name="alert" size={15} />
+            <span>{modelWarning.replace(/\.$/, '')}.</span>
+          </p>
+        ) : null}
 
         {breach?.found ? (
           <Callout tone="danger" icon="alert" title="Found in known data breaches">

@@ -1,29 +1,34 @@
 import type { StrengthTier } from '../../lib/verdict';
 
 interface StrengthMeterProps {
-  tier: StrengthTier;
-  qualifier: string | null;
-  zxcvbnScore: number;
+  tier: StrengthTier | null;
+  label: string;
+  busy?: boolean;
 }
 
-const LABELS = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'] as const;
+const STEPS = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'] as const;
 
-export function StrengthMeter({ tier, qualifier, zxcvbnScore }: StrengthMeterProps) {
-  const label = LABELS[tier] ?? 'Very weak';
-  const summary = qualifier
-    ? `Strength ${label}, ${tier + 1} of 5 (${qualifier}; zxcvbn score ${zxcvbnScore} of 4)`
-    : `Strength ${label}, ${tier + 1} of 5 (zxcvbn score ${zxcvbnScore} of 4)`;
-
+export function StrengthMeter({ tier, label, busy = false }: StrengthMeterProps) {
+  const summary =
+    tier === null ? label : `Strength ${STEPS[tier] ?? 'Very weak'}, ${tier + 1} of 5`;
   return (
-    <div className="meter" role="img" aria-label={summary}>
-      {LABELS.map((step, index) => (
-        <span
-          key={step}
-          className="meter__step"
-          data-filled={index <= tier ? 'true' : undefined}
-          aria-hidden="true"
-        />
-      ))}
+    <div
+      className={`meter${tier === null ? '' : ` tier-${tier}`}${busy ? ' is-busy' : ''}`}
+      role="img"
+      aria-label={summary}
+    >
+      <div className="meter__track">
+        {STEPS.map((step, index) => (
+          <span
+            key={step}
+            className="meter__step"
+            data-filled={tier !== null && index <= tier ? 'true' : undefined}
+          />
+        ))}
+      </div>
+      <span className="meter__label" aria-hidden="true">
+        {label}
+      </span>
     </div>
   );
 }

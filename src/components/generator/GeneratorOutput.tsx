@@ -3,6 +3,16 @@ import { Icon } from '../Icon';
 import { CopyButton } from '../ui/CopyButton';
 import { Callout } from '../ui/Callout';
 
+function characterClass(character: string, separator: string | undefined): string {
+  if (separator !== undefined && separator.length > 0 && separator.includes(character)) {
+    return 'ch ch--sep';
+  }
+  if (/[0-9]/.test(character)) return 'ch ch--digit';
+  if (/[A-Za-z]/.test(character)) return 'ch';
+  if (character === ' ') return 'ch ch--space';
+  return 'ch ch--symbol';
+}
+
 interface GeneratorOutputProps {
   value: string;
   label: string;
@@ -11,6 +21,8 @@ interface GeneratorOutputProps {
   error?: string | null;
   loading?: boolean;
   children?: ReactNode;
+  /** For passphrases: characters shown muted as word separators. */
+  separator?: string;
 }
 
 export function GeneratorOutput({
@@ -21,6 +33,7 @@ export function GeneratorOutput({
   error = null,
   loading = false,
   children,
+  separator,
 }: GeneratorOutputProps) {
   const [revealed, setRevealed] = useState(true);
   const hiddenValue = '•'.repeat(Math.min(Array.from(value).length, 42));
@@ -33,7 +46,13 @@ export function GeneratorOutput({
 
       <div className="output__value" data-hidden={!revealed ? 'true' : undefined}>
         <code className="secret" aria-hidden={!revealed}>
-          {revealed ? value : hiddenValue}
+          {revealed
+            ? Array.from(value).map((character, index) => (
+                <span key={index} className={characterClass(character, separator)}>
+                  {character}
+                </span>
+              ))
+            : hiddenValue}
         </code>
         {!revealed ? (
           <span className="visually-hidden">The value is hidden. Use Show to read it.</span>

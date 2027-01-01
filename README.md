@@ -6,7 +6,7 @@ The application is a static React/TypeScript site. There is no backend, account 
 
 **Live deployment:** [`https://passanalyzer.ahmeddwalid.me/`](https://passanalyzer.ahmeddwalid.me/)
 
-**Design:** a quiet, neutral interface that keeps color for meaning. Surfaces are warm greys in the light theme and graphite in the dark theme, strength levels carry the only strong colors, and primary actions use the ink color rather than a brand hue. Type is `Onest Variable` for the interface and `IBM Plex Mono` for generated values. Everything is plain CSS with semantic tokens for both themes; there is no component framework.
+**Design:** an app-style layout with a fixed sidebar for the tools, and a single lime accent on near-black or warm off-white surfaces. The analyzer shows strength as you type, marks which characters belong to a recognizable pattern, and draws each crack-time scenario on a log scale so the gap between online and offline attacks is visible at a glance. Strength levels keep their own colors, generated passwords color digits and symbols so they are easier to read back, and everything is plain CSS with semantic tokens for both themes. Type is `Onest Variable` for the interface and `IBM Plex Mono` for generated values; there is no component framework.
 
 ![Walid PassAnalyzer interface](docs/images/InterfaceScreenshot.png)
 
@@ -100,7 +100,7 @@ The application cannot guarantee that JavaScript erases every copy of a secret f
 
 - **CSPRNG only.** `crypto.getRandomValues` is required for every generated password and passphrase. Missing support throws a specific error.
 - **Unbiased selection.** Random words are mapped with rejection sampling; the modulo tail is discarded. Passphrase word selection and all case/number decisions use the same primitive.
-- **Exact constraints.** Password generation computes the number of valid strings with dynamic programming and samples uniformly from that constrained space. The returned candidate is checked against the internal mask before it is returned.
+- **Exact constraints.** Password generation counts the valid strings exactly with dynamic programming over `BigInt`, draws one uniform index in `[0, total)` with rejection sampling, and decodes it position by position. Every password that satisfies the selected classes is equally likely, with no floating-point rounding, and the reported entropy is `log2(total)` of that exact count. The returned candidate is checked against the internal mask before it is returned.
 - **No secret logging.** There are no console statements that include candidates, hashes, or report contents. Error messages are generic and user-facing.
 - **Sanitized results.** zxcvbn output is converted to a result object that omits `token`, `matched_word`, and other plaintext fields. The raw model result is not placed in React state.
 - **CSP.** The production build injects a Content-Security-Policy meta tag restricting scripts to the application origin, styles to self plus inline style attributes, and network connections to the app origin plus the Pwned Passwords endpoint. GitHub Pages cannot set arbitrary response headers; protections that require headers (for example `frame-ancestors`) are not available.
@@ -194,7 +194,7 @@ These are the commands that were actually executed during the redesign:
 
 - `npm run typecheck` (passes)
 - `npm run lint` (passes)
-- `npm test` (66 tests across 11 files pass)
+- `npm test` (77 tests across 12 files pass, including a chi-square uniformity check of the generator over a small exhaustive configuration)
 - `npm run build` (passes; `scripts/verify-build.mjs` checks the CSP hash of the inline theme initializer and the hashed module entry)
 - `npx playwright test` (27 tests pass across desktop and mobile Chromium; one desktop skip for the mobile-only navigation case)
 - axe WCAG 2.2 scans in both light and dark themes (no violations on the six primary routes)

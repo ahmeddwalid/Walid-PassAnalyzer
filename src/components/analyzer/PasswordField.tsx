@@ -1,4 +1,4 @@
-import { useId, useState, type RefObject } from 'react';
+import { useId, type ReactNode, type RefObject } from 'react';
 import { codePointLength } from '../../lib/format';
 import { Icon } from '../Icon';
 import { Callout } from '../ui/Callout';
@@ -8,12 +8,16 @@ interface PasswordFieldProps {
   onPasswordChange: (value: string) => void;
   onClear: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
+  revealed: boolean;
+  onToggleReveal: () => void;
   autoClear: boolean;
   onAutoClearChange: (value: boolean) => void;
   autoClearMessage: string;
   status: string;
   statusTone: 'idle' | 'working' | 'ready' | 'error';
   error: string | null;
+  meter: ReactNode;
+  strip: ReactNode;
 }
 
 export function PasswordField({
@@ -21,14 +25,17 @@ export function PasswordField({
   onPasswordChange,
   onClear,
   inputRef,
+  revealed,
+  onToggleReveal,
   autoClear,
   onAutoClearChange,
   autoClearMessage,
   status,
   statusTone,
   error,
+  meter,
+  strip,
 }: PasswordFieldProps) {
-  const [revealed, setRevealed] = useState(false);
   const inputId = useId();
   const helpId = useId();
   const statusId = useId();
@@ -36,21 +43,22 @@ export function PasswordField({
   const count = codePointLength(password);
 
   return (
-    <section className="entry" aria-label="Password to check">
-      <div className="entry__label-row">
-        <label htmlFor={inputId} className="entry__label">
+    <section className="scanner" aria-label="Password to check">
+      <div className="scanner__label-row">
+        <label htmlFor={inputId} className="scanner__label">
           Password to analyze
         </label>
-        <span id={countId} className="entry__count num">
+        <span id={countId} className="scanner__count">
           {count.toLocaleString('en-US')} {count === 1 ? 'character' : 'characters'}
         </span>
       </div>
 
-      <div className="entry__control" data-revealed={revealed ? 'true' : undefined}>
+      <div className="scanner__control" data-revealed={revealed ? 'true' : undefined}>
+        <Icon name="key" size={18} className="scanner__icon" />
         <input
           ref={inputRef}
           id={inputId}
-          className="entry__input"
+          className="scanner__input"
           type={revealed ? 'text' : 'password'}
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
@@ -62,7 +70,7 @@ export function PasswordField({
           inputMode="text"
           placeholder="Type or paste a password"
         />
-        <div className="entry__buttons">
+        <div className="scanner__buttons">
           <button
             type="button"
             className="field-button"
@@ -79,7 +87,7 @@ export function PasswordField({
           <button
             type="button"
             className="field-button"
-            onClick={() => setRevealed((value) => !value)}
+            onClick={onToggleReveal}
             aria-pressed={revealed}
             aria-label={revealed ? 'Hide password' : 'Show password'}
             title={revealed ? 'Hide' : 'Show'}
@@ -89,14 +97,18 @@ export function PasswordField({
         </div>
       </div>
 
-      <div className="entry__meta">
+      {meter}
+      {strip}
+
+      <div className="scanner__meta">
         <p
           id={statusId}
-          className={`entry__status entry__status--${statusTone}`}
+          className={`scanner__status scanner__status--${statusTone}`}
           role="status"
           aria-live="polite"
         >
-          {status}
+          <Icon name={statusTone === 'error' ? 'alert' : 'offline'} size={14} />
+          <span>{status}</span>
         </p>
 
         <span id={helpId} className="visually-hidden">
@@ -117,7 +129,7 @@ export function PasswordField({
       </div>
 
       {autoClearMessage ? (
-        <p className="entry__note" role="status">
+        <p className="scanner__note" role="status">
           {autoClearMessage}
         </p>
       ) : null}

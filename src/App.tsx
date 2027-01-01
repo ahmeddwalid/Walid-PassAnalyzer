@@ -32,7 +32,7 @@ export default function App() {
     document.documentElement.style.colorScheme = theme;
     persistTheme(theme);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#111113' : '#F7F7F5';
+    if (meta) meta.content = theme === 'dark' ? '#0C0D10' : '#F3F3EF';
   }, [theme]);
 
   useEffect(() => {
@@ -58,21 +58,25 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
-      <main id="main-content" className="main-content" tabIndex={-1}>
-        <span className="visually-hidden" role="status" aria-live="polite">
-          {ROUTE_TITLES[route]}
-        </span>
-        <Suspense fallback={<RouteFallback />}>
-          {route === 'analyze' ? <AnalyzerPage /> : null}
-          {route === 'generate' ? <GeneratorPage /> : null}
-          {route === 'compare' ? <ComparisonPage /> : null}
-          {route === 'dictionaries' ? <DictionaryPage /> : null}
-          {route === 'learn' ? <LearnPage /> : null}
-          {route === 'privacy' ? <PrivacyPage /> : null}
-        </Suspense>
-      </main>
-      <Footer />
+      <div className="app">
+        <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
+        <div className="app__body">
+          <main id="main-content" className="main-content" tabIndex={-1}>
+            <span className="visually-hidden" role="status" aria-live="polite">
+              {ROUTE_TITLES[route]}
+            </span>
+            <Suspense fallback={<RouteFallback />}>
+              {route === 'analyze' ? <AnalyzerPage /> : null}
+              {route === 'generate' ? <GeneratorPage /> : null}
+              {route === 'compare' ? <ComparisonPage /> : null}
+              {route === 'dictionaries' ? <DictionaryPage /> : null}
+              {route === 'learn' ? <LearnPage /> : null}
+              {route === 'privacy' ? <PrivacyPage /> : null}
+            </Suspense>
+          </main>
+          <Footer />
+        </div>
+      </div>
     </DictionaryProvider>
   );
 }

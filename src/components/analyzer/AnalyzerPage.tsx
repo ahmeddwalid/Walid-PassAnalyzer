@@ -11,6 +11,9 @@ import {
 } from '../../services/analysis';
 import type { AnalysisResult, BreachResult } from '../../types';
 import { PageHeader } from '../layout/PageHeader';
+import { buildVerdict } from '../../lib/verdict';
+import { PatternStrip } from './PatternStrip';
+import { StrengthMeter } from './StrengthMeter';
 import { AnalyzerEmptyState } from './AnalyzerEmptyState';
 import { AssessmentSummary } from './AssessmentSummary';
 import { AttackSpectrum } from './AttackSpectrum';
@@ -35,6 +38,7 @@ export default function AnalyzerPage() {
   const [autoClear, setAutoClear] = useState(readAutoClear);
   const [autoClearMessage, setAutoClearMessage] = useState('');
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const debounced = useDebouncedVersionedValue(password, inputVersion, ANALYSIS_DEBOUNCE_MS);
@@ -159,11 +163,25 @@ export default function AnalyzerPage() {
               ? `Checked on this device in ${result.calcTimeMs.toLocaleString('en-US')} ms. Nothing was sent.`
               : 'Ready.';
 
+  const showResult = Boolean(result) && password.length > 0 && !error && !loadError;
+  const verdict = showResult && result ? buildVerdict(result) : null;
+  const meterTier = verdict ? (breach?.found ? 0 : verdict.tier) : null;
+  const meterLabel =
+    password.length === 0
+      ? 'Waiting for input'
+      : verdict
+        ? breach?.found
+          ? 'Breached'
+          : verdict.label
+        : loadError || error
+          ? 'Unavailable'
+          : 'Checking';
+
   return (
     <div className="page page--analyzer">
       <PageHeader
         title="Check a password"
-        description="See how quickly a password could be guessed and what gives it away. The check runs in your browser; nothing you type is stored or sent."
+        description="See how fast it could be cracked, which parts give it away, and how to fix it. Everything runs in your browser."
       />
 
       <PasswordField
@@ -171,23 +189,25 @@ export default function AnalyzerPage() {
         onPasswordChange={handlePasswordChange}
         onClear={handleClear}
         inputRef={inputRef}
+        revealed={revealed}
+        onToggleReveal={() => setRevealed((value) => !value)}
         autoClear={autoClear}
         onAutoClearChange={handleAutoClearChange}
         autoClearMessage={autoClearMessage}
         status={status}
         statusTone={statusTone}
         error={loadError ? null : error}
+        meter={<StrengthMeter tier={meterTier} label={meterLabel} busy={isStale} />}
+        strip={
+          showResult && result ? (
+            <PatternStrip password={password} patterns={result.patterns} revealed={revealed} />
+          ) : null
+        }
       />
 
       {password.length === 0 ? <AnalyzerEmptyState onLoadExample={handleExample} /> : null}
 
-      {password.length > 0 && !result && !error && !loadError ? (
-        <p className="pending-note" role="status">
-          {analyzerReady ? 'Checking...' : 'Loading the strength model. This happens once.'}
-        </p>
-      ) : null}
-
-      {result && password.length > 0 && !error && !loadError ? (
+      {showResult && result ? (
         <div className={`results${isStale ? ' is-stale' : ''}`} aria-busy={isStale}>
           <AssessmentSummary
             result={result}

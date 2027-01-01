@@ -55,4 +55,22 @@ describe('AnalyzerPage', () => {
       expect(screen.getByText('Estimated guesses')).toBeInTheDocument();
     });
   });
+
+  it('shows the model warning and the pattern strip for a common password', async () => {
+    const user = userEvent.setup();
+    renderAnalyzer();
+    const input = screen.getByLabelText('Password to analyze');
+
+    await user.type(input, 'password');
+    await waitFor(
+      () => {
+        expect(document.querySelector('.assessment__warning')).toHaveTextContent(
+          /common password/i,
+        );
+      },
+      { timeout: 6000 },
+    );
+    expect(screen.getByText('Time to crack')).toBeInTheDocument();
+    expect(document.querySelectorAll('.strip__cell')).toHaveLength(8);
+  }, 15000);
 });

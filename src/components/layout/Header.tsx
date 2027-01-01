@@ -32,7 +32,7 @@ const TOOL_LINKS: NavEntry[] = [
 ];
 
 const INFO_LINKS: NavEntry[] = [
-  { route: 'learn', label: 'Learn', hint: 'How to choose passwords', icon: 'learn' },
+  { route: 'learn', label: 'Password guide', hint: 'How to choose passwords', icon: 'learn' },
   { route: 'privacy', label: 'Privacy', hint: 'What leaves your browser', icon: 'shield' },
 ];
 
@@ -70,39 +70,41 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
     };
   }, [menuOpen]);
 
+  const renderLink = (item: NavEntry) => (
+    <a
+      key={item.route}
+      href={hashForRoute(item.route)}
+      className="side-link"
+      aria-current={route === item.route ? 'page' : undefined}
+    >
+      <Icon name={item.icon} size={17} className="side-link__icon" />
+      <span>{item.label}</span>
+    </a>
+  );
+
   return (
-    <header className="topbar">
-      <div className="topbar__inner">
-        <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
-          <BrandMark size={22} />
-          <span className="brand__name">Walid PassAnalyzer</span>
-        </a>
+    <header className="sidebar">
+      <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
+        <BrandMark size={28} />
+        <span className="brand__text">
+          <span className="brand__name">PassAnalyzer</span>
+          <span className="brand__by">by Walid</span>
+        </span>
+      </a>
 
-        <nav className="topnav" aria-label="Primary">
-          {TOOL_LINKS.map((item) => (
-            <a
-              key={item.route}
-              href={hashForRoute(item.route)}
-              className="topnav__link"
-              aria-current={route === item.route ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-          <span className="topnav__divider" aria-hidden="true" />
-          {INFO_LINKS.map((item) => (
-            <a
-              key={item.route}
-              href={hashForRoute(item.route)}
-              className="topnav__link topnav__link--quiet"
-              aria-current={route === item.route ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+      <nav className="sidebar__nav" aria-label="Primary">
+        <p className="sidebar__label">Tools</p>
+        {TOOL_LINKS.map(renderLink)}
+        <p className="sidebar__label">Reference</p>
+        {INFO_LINKS.map(renderLink)}
+      </nav>
 
-        <div className="topbar__actions">
+      <div className="sidebar__footer">
+        <p className="sidebar__status">
+          <Icon name="offline" size={15} />
+          <span>Runs on this device. Nothing you type is sent.</span>
+        </p>
+        <div className="sidebar__actions">
           <a
             className="icon-button"
             href={REPOSITORY_URL}

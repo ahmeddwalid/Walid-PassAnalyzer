@@ -50,57 +50,70 @@
     'Onest Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Neutral surfaces. Colour is reserved for state, not decoration. */
-  --bg: #f7f7f5;
+  --bg: #f3f3ef;
+  --sidebar: #ebebe5;
   --surface: #ffffff;
-  --surface-2: #f2f2ef;
-  --surface-3: #e9e9e5;
-  --line: #e3e3de;
-  --line-strong: #cdcdc7;
+  --surface-2: #f5f5f1;
+  --surface-3: #e8e8e2;
+  --line: #e0e0d9;
+  --line-strong: #c9c9c1;
 
-  --ink: #1b1b1d;
-  --ink-2: #3b3b40;
-  --ink-3: #5c5c63;
-  --ink-4: #6b6b72;
+  --ink: #15161a;
+  --ink-2: #3a3c42;
+  --ink-3: #575a62;
+  --ink-4: #686b73;
 
-  --accent: #2453c4;
-  --accent-hover: #1c43a3;
-  --accent-bg: #eaf0fd;
+  /* Signal lime is the one brand colour. Text on it is always dark. */
+  --accent: #b5e045;
+  --accent-hover: #a6d132;
+  --accent-ink: #15161a;
+  --accent-text: #3c5a00;
+  --accent-soft: #edf7d2;
 
-  --invert-bg: #1b1b1d;
-  --invert-ink: #ffffff;
-  --invert-hover: #35353a;
+  --s0: #cf2c2c;
+  --s1: #c0500a;
+  --s2: #8f5f00;
+  --s3: #23843e;
+  --s4: #0a7f62;
+  --s0-bg: #fcefee;
+  --s1-bg: #fdf1e8;
+  --s2-bg: #fbf4e1;
+  --s3-bg: #e9f5ec;
+  --s4-bg: #e4f4ef;
+  --s-empty: #deded7;
 
-  --s0: #c8262d;
-  --s0-bg: #fdf0f0;
-  --s1: #c24f0a;
-  --s1-bg: #fdf3ec;
-  --s2: #9a6100;
-  --s2-bg: #fcf6e6;
-  --s3: #2d7d46;
-  --s3-bg: #edf6ef;
-  --s4: #1f7a4f;
-  --s4-bg: #e9f5ee;
-  --s-empty: #e3e3de;
+  --danger: #cf2c2c;
+  --danger-bg: #fcefee;
+  --warning: #8f5f00;
+  --warning-bg: #fbf4e1;
+  --positive: #1d7a45;
+  --positive-bg: #e6f4ea;
 
-  --danger: #c8262d;
-  --danger-bg: #fdf0f0;
-  --warning: #8f5a00;
-  --warning-bg: #fcf6e6;
-  --positive: #1f7a4f;
-  --positive-bg: #e9f5ee;
+  --ch-digit: #1f5fd1;
+  --ch-symbol: #b4410f;
+  --ch-muted: #8a8d94;
 
-  --focus: #2453c4;
-  --selection: #d7e2fb;
+  --p-dictionary: #d9822b;
+  --p-spatial: #8d6be0;
+  --p-repeat: #d4577c;
+  --p-sequence: #2f95c2;
+  --p-regex: #b89016;
+  --p-date: #4f9e52;
+  --p-none: #c9c9c1;
 
-  --mark-bg: #1b1b1d;
+  --focus: #3c5a00;
+  --selection: #dff0b0;
+
+  --mark-bg: #15161a;
   --mark-ink: #ffffff;
-  --mark-accent: #6f9bff;
+  --mark-accent: #b5e045;
 
-  --shadow-sm: 0 1px 2px rgba(20, 20, 24, 0.05);
-  --shadow-pop: 0 8px 24px rgba(20, 20, 24, 0.12), 0 1px 2px rgba(20, 20, 24, 0.08);
+  --shadow-sm: 0 1px 2px rgba(21, 22, 26, 0.06);
+  --shadow-md: 0 1px 2px rgba(21, 22, 26, 0.05), 0 6px 20px rgba(21, 22, 26, 0.06);
+  --shadow-pop: 0 12px 32px rgba(21, 22, 26, 0.16), 0 1px 3px rgba(21, 22, 26, 0.1);
 
-  --radius: 8px;
+  --radius: 12px;
+  --radius-md: 8px;
   --radius-sm: 6px;
 
   --text-xs: 0.75rem;
@@ -109,64 +122,77 @@
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
+  --text-2xl: 2rem;
 
-  --container: 1120px;
-  --reading: 720px;
+  --sidebar-width: 248px;
+  --content: 1040px;
+  --reading: 700px;
   --header-height: 56px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration: 140ms;
+  --duration: 150ms;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #111113;
-  --surface: #18181b;
-  --surface-2: #1f1f23;
-  --surface-3: #27272c;
-  --line: #2b2b30;
-  --line-strong: #3c3c43;
+  --bg: #0c0d10;
+  --sidebar: #101115;
+  --surface: #16171c;
+  --surface-2: #1c1e23;
+  --surface-3: #25272e;
+  --line: #25272e;
+  --line-strong: #363942;
 
-  --ink: #ededef;
-  --ink-2: #c8c8cd;
-  --ink-3: #a0a0a8;
-  --ink-4: #8b8b93;
+  --ink: #f1f2f4;
+  --ink-2: #c9ccd3;
+  --ink-3: #9da1ab;
+  --ink-4: #868a94;
 
-  --accent: #8aaeff;
-  --accent-hover: #adc6ff;
-  --accent-bg: #1c2438;
+  --accent: #c5f15c;
+  --accent-hover: #d4f77e;
+  --accent-ink: #0c0d10;
+  --accent-text: #c5f15c;
+  --accent-soft: #1f2812;
 
-  --invert-bg: #ededef;
-  --invert-ink: #111113;
-  --invert-hover: #ffffff;
-
-  --s0: #ff6b6b;
-  --s0-bg: #2c1718;
-  --s1: #ff8f4d;
-  --s1-bg: #2d1c12;
-  --s2: #f2c14e;
+  --s0: #ff6060;
+  --s1: #ff9447;
+  --s2: #f4c84a;
+  --s3: #6fd68a;
+  --s4: #38d9b3;
+  --s0-bg: #2a1517;
+  --s1-bg: #2b1c12;
   --s2-bg: #2a2413;
-  --s3: #63c785;
-  --s3-bg: #15261b;
-  --s4: #4cc38a;
-  --s4-bg: #13271d;
-  --s-empty: #2b2b30;
+  --s3-bg: #142619;
+  --s4-bg: #10271f;
+  --s-empty: #2a2c33;
 
   --danger: #ff6b6b;
-  --danger-bg: #2c1718;
-  --warning: #f2c14e;
+  --danger-bg: #2a1517;
+  --warning: #f4c84a;
   --warning-bg: #2a2413;
-  --positive: #4cc38a;
-  --positive-bg: #13271d;
+  --positive: #5fd490;
+  --positive-bg: #122619;
 
-  --focus: #8aaeff;
-  --selection: #2a3a63;
+  --ch-digit: #7fb0ff;
+  --ch-symbol: #ffa266;
+  --ch-muted: #6d717b;
 
-  --mark-bg: #ededef;
-  --mark-ink: #111113;
-  --mark-accent: #3d6fe0;
+  --p-dictionary: #f0a04b;
+  --p-spatial: #a68cf0;
+  --p-repeat: #f07a9c;
+  --p-sequence: #58b9e6;
+  --p-regex: #e3bd3c;
+  --p-date: #72c474;
+  --p-none: #3a3d45;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --focus: #c5f15c;
+  --selection: #3a4a17;
+
+  --mark-bg: #c5f15c;
+  --mark-ink: #0c0d10;
+  --mark-accent: #0c0d10;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
 }

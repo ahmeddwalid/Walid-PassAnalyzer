@@ -20,14 +20,28 @@ const SCENARIOS: Record<string, { title: string; detail: string }> = {
   },
 };
 
-const ONE_DAY_SECONDS = 24 * 60 * 60;
-const ONE_YEAR_SECONDS = 365 * ONE_DAY_SECONDS;
+const MINUTE = 60;
+const DAY = 24 * 60 * 60;
+const YEAR = 365 * DAY;
+/** The bar spans one second to about three centuries, on a log scale. */
+const SCALE_MAX = Math.log10(100 * YEAR * 3);
 
-function riskClass(seconds: number): string {
-  if (!Number.isFinite(seconds)) return 'time--safe';
-  if (seconds < ONE_DAY_SECONDS) return 'time--bad';
-  if (seconds < ONE_YEAR_SECONDS) return 'time--meh';
-  return 'time--safe';
+const TICKS = [
+  { label: '1 min', seconds: MINUTE },
+  { label: '1 day', seconds: DAY },
+  { label: '1 year', seconds: YEAR },
+];
+
+function position(seconds: number): number {
+  if (!Number.isFinite(seconds)) return 100;
+  const log = Math.log10(Math.max(seconds, 1));
+  return Math.min(100, Math.max(0, (log / SCALE_MAX) * 100));
+}
+
+function risk(seconds: number): 'bad' | 'meh' | 'ok' {
+  if (Number.isFinite(seconds) && seconds < DAY) return 'bad';
+  if (Number.isFinite(seconds) && seconds < YEAR) return 'meh';
+  return 'ok';
 }
 
 interface CrackTimesProps {
@@ -43,26 +57,32 @@ export function CrackTimes({ result }: CrackTimesProps) {
       <dl className="crack-times__list">
         {result.attacks.map((attack) => {
           const scenario = SCENARIOS[attack.key];
+          const level = risk(attack.seconds);
           return (
             <div
               key={attack.key}
-              className="crack-times__row"
+              className={`crack-row crack-row--${level}`}
               data-fastest={fastest?.key === attack.key ? 'true' : undefined}
             >
-              <dt>
-                <span className="crack-times__title">{scenario?.title ?? attack.label}</span>
-                <span className="crack-times__detail">{scenario?.detail ?? attack.rateLabel}</span>
+              <dt className="crack-row__name">
+                <span className="crack-row__title">{scenario?.title ?? attack.label}</span>
+                <span className="crack-row__detail">{scenario?.detail ?? attack.rateLabel}</span>
               </dt>
-              <dd className={`crack-times__value ${riskClass(attack.seconds)}`}>
-                {attack.display}
+              <dd className="crack-row__value">{attack.display}</dd>
+              <dd className="crack-row__bar" aria-hidden="true">
+                <span style={{ width: `${Math.max(2, position(attack.seconds))}%` }} />
               </dd>
             </div>
           );
         })}
       </dl>
-      <p className="crack-times__note">
-        Rough estimates for an attacker working through likely guesses first.
-      </p>
+      <div className="crack-times__scale" aria-hidden="true">
+        {TICKS.map((tick) => (
+          <span key={tick.label} style={{ left: `${position(tick.seconds)}%` }}>
+            {tick.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
