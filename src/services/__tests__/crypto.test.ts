@@ -7,8 +7,10 @@ import {
   generatePassword,
   GeneratorConfigurationError,
   loadWordList,
+  log2BigInt,
   mapRandomWordToIndex,
   SecureRandomUnavailableError,
+  secureRandomBigInt,
   secureRandomInt,
   validatePasswordConfig,
   WORD_LISTS,
@@ -69,6 +71,92 @@ describe('unbiased random mapping', () => {
     expect(() => mapRandomWordToIndex(0, 0)).toThrow(GeneratorConfigurationError);
     expect(() => secureRandomInt(0)).toThrow(GeneratorConfigurationError);
     expect(() => secureRandomInt(2 ** 32 + 1)).toThrow(GeneratorConfigurationError);
+  });
+});
+
+describe('large-bound sampling', () => {
+  it('stays inside the bound and reaches every value', () => {
+    const seen = new Set<bigint>();
+    for (let index = 0; index < 600; index += 1) {
+      const value = secureRandomBigInt(5n);
+      expect(value >= 0n && value < 5n).toBe(true);
+      seen.add(value);
+    }
+    expect(seen.size).toBe(5);
+  });
+
+  it('handles bounds far beyond 2^53 without losing range', () => {
+    const bound = 10n ** 60n;
+    let sawHighHalf = false;
+    for (let index = 0; index < 200; index += 1) {
+      const value = secureRandomBigInt(bound);
+      expect(value >= 0n && value < bound).toBe(true);
+      if (value > bound / 2n) sawHighHalf = true;
+    }
+    expect(sawHighHalf).toBe(true);
+  });
+
+  it('computes log2 of huge counts accurately', () => {
+    expect(log2BigInt(1n)).toBe(0);
+    expect(log2BigInt(1024n)).toBe(10);
+    expect(log2BigInt(2n ** 200n)).toBeCloseTo(200, 9);
+    expect(log2BigInt(95n ** 128n)).toBeCloseTo(128 * Math.log2(95), 6);
+  });
+});
+
+/** Every string over the pool with the given length, for brute-force checks. */
+function enumerate(pool: string[], length: number): string[] {
+  let strings = [''];
+  for (let index = 0; index < length; index += 1) {
+    strings = strings.flatMap((prefix) => pool.map((character) => prefix + character));
+  }
+  return strings;
+}
+
+describe('password generation uniformity', () => {
+  // A tiny space that can be checked exhaustively: a, b, 0 and 1 (everything
+  // else excluded), length 4, with both letters and digits required.
+  const tiny: PasswordGeneratorConfig = {
+    ...BASE,
+    length: 4,
+    includeUppercase: false,
+    includeSymbols: false,
+    excludeCharacters: 'cdefghijklmnopqrstuvwxyz23456789',
+  };
+  const valid = enumerate(['a', 'b', '0', '1'], 4).filter(
+    (value) => /[ab]/.test(value) && /[01]/.test(value),
+  );
+
+  it('reports the exact size of the constrained space as entropy', () => {
+    const result = generatePassword(tiny);
+    expect(valid).toHaveLength(256 - 16 - 16);
+    expect(result.entropyBits).toBeCloseTo(Math.log2(valid.length), 10);
+    expect(result.poolSize).toBe(4);
+  });
+
+  it('draws every valid string with equal probability', () => {
+    const counts = new Map<string, number>(valid.map((value) => [value, 0]));
+    const draws = 22_400;
+    for (let index = 0; index < draws; index += 1) {
+      const value = generatePassword(tiny).value;
+      expect(counts.has(value)).toBe(true);
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    const expected = draws / valid.length;
+    const chiSquare = [...counts.values()].reduce(
+      (sum, observed) => sum + (observed - expected) ** 2 / expected,
+      0,
+    );
+    // 223 degrees of freedom; the 99.99th percentile is about 300.
+    expect(chiSquare).toBeLessThan(300);
+  });
+
+  it('computes entropy for the 128-character maximum without overflow', () => {
+    const result = generatePassword({ ...BASE, length: 128 });
+    expect(Array.from(result.value)).toHaveLength(128);
+    expect(Number.isFinite(result.entropyBits)).toBe(true);
+    expect(result.entropyBits).toBeGreaterThan(800);
+    expect(result.entropyBits).toBeLessThanOrEqual(128 * Math.log2(result.poolSize));
   });
 });
 
