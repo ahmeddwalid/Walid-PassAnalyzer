@@ -16,7 +16,7 @@ describe('ComparisonPage', () => {
   it('ranks candidates without rendering their plaintext', async () => {
     const user = userEvent.setup();
     renderComparison();
-    const inputs = document.querySelectorAll<HTMLInputElement>('.comparison-input input');
+    const inputs = document.querySelectorAll<HTMLInputElement>('.compare-input input');
     expect(inputs).toHaveLength(2);
 
     await user.type(inputs[0] as HTMLInputElement, 'Summer2024');
@@ -29,22 +29,22 @@ describe('ComparisonPage', () => {
       { timeout: 7000 },
     );
 
-    const results = document.querySelector('.comparison-results')?.textContent ?? '';
+    const results = document.querySelector('.ranking')?.textContent ?? '';
     expect(results).toContain('Candidate A');
     expect(results).toContain('Candidate B');
     expect(results).not.toContain('Summer2024');
     expect(results).not.toContain('correct horse battery staple');
-    expect(results).toContain('Relative guessability');
+    expect(results).toContain('Ranking');
   });
 
   it('clears all candidates and restores two empty inputs', async () => {
     const user = userEvent.setup();
     renderComparison();
-    const inputs = document.querySelectorAll<HTMLInputElement>('.comparison-input input');
+    const inputs = document.querySelectorAll<HTMLInputElement>('.compare-input input');
     await user.type(inputs[0] as HTMLInputElement, 'test-value');
     await user.click(screen.getByRole('button', { name: 'Clear all' }));
 
-    const cleared = document.querySelectorAll<HTMLInputElement>('.comparison-input input');
+    const cleared = document.querySelectorAll<HTMLInputElement>('.compare-input input');
     expect(cleared).toHaveLength(2);
     expect(cleared[0]).toHaveValue('');
     expect(cleared[1]).toHaveValue('');

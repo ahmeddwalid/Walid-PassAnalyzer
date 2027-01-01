@@ -1,7 +1,8 @@
 import { PATTERN_LABELS } from '../analyzer/PatternFindings';
+import { Callout } from '../ui/Callout';
 import { formatGuesses, formatPowerOfTen } from '../../lib/format';
 import type { ComparisonEntry, PatternKind } from '../../types';
-import { ScoreScale } from '../ui/ScoreScale';
+import { buildVerdict } from '../../lib/verdict';
 
 interface ComparisonResultsProps {
   entries: ComparisonEntry[];
@@ -18,7 +19,7 @@ function kindsFor(entry: ComparisonEntry): Set<PatternKind> {
 }
 
 export function ComparisonResults({ entries, duplicateCount, updating }: ComparisonResultsProps) {
-  if (entries.length === 0) return null;
+  if (entries.length < 2) return null;
 
   const sorted = [...entries].sort((left, right) => {
     if (right.analysis.guessesLog10 !== left.analysis.guessesLog10) {
@@ -38,135 +39,143 @@ export function ComparisonResults({ entries, duplicateCount, updating }: Compari
 
   return (
     <section
-      className={`panel comparison-results${updating ? ' is-updating' : ''}`}
+      className={`ranking${updating ? ' is-updating' : ''}`}
       aria-labelledby="comparison-results-title"
       aria-busy={updating}
     >
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">Ranking</p>
-          <h2 id="comparison-results-title" className="panel-title">
-            Relative guessability
-          </h2>
-        </div>
-        <span className="mono-meta">{entries.length} candidates</span>
-      </div>
+      <h2 id="comparison-results-title" className="section-title">
+        Ranking
+      </h2>
 
-      <p className="comparison-intro">
-        Ranked by zxcvbn's estimated guesses, not by a character-class formula. The ranking is a
-        coarse comparison of modelled resistance; it is not a claim that the top candidate is safe.
-      </p>
-
-      <div className="comparison-list">
-        {sorted.map((entry) => {
-          const fastest = [...entry.analysis.attacks].sort(
-            (left, right) => left.seconds - right.seconds,
-          )[0];
-          const kinds = [...kindsFor(entry)];
-          return (
-            <article key={entry.id} className="comparison-row">
-              <div className="comparison-row__rank">
-                <span className="mono-meta">rank</span>
-                <strong>{entry.rank}</strong>
-              </div>
-              <div className="comparison-row__identity">
-                <h3>{entry.label}</h3>
-                <span className="mono-meta">
-                  {entry.analysis.codePointLength} characters · score {entry.analysis.score}/4
-                </span>
-              </div>
-              <div className="comparison-row__score">
-                <ScoreScale score={entry.analysis.score} compact />
-              </div>
-              <div className="comparison-row__numbers">
-                <div>
-                  <span className="mono-meta">guesses</span>
-                  <strong>{formatPowerOfTen(entry.analysis.guessesLog10)}</strong>
-                  <span>{formatGuesses(entry.analysis.guessesLog10)}</span>
-                </div>
-                <div>
-                  <span className="mono-meta">fastest route</span>
-                  <strong>{fastest?.display ?? 'unknown'}</strong>
-                  <span>{fastest?.label ?? ''}</span>
-                </div>
-              </div>
-              <div className="comparison-row__patterns">
-                {kinds.length === 0 ? (
-                  <span className="pattern-chip pattern-chip--neutral">no dominant pattern</span>
-                ) : (
-                  kinds.slice(0, 4).map((kind) => (
-                    <span key={kind} className="pattern-chip">
-                      {PATTERN_LABELS[kind]}
+      <div className="table-scroll">
+        <table className="table ranking__table">
+          <caption className="visually-hidden">
+            Candidates ranked by estimated guesses, hardest to guess first
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="table__num">
+                #
+              </th>
+              <th scope="col">Candidate</th>
+              <th scope="col">Strength</th>
+              <th scope="col" className="table__num">
+                Guesses
+              </th>
+              <th scope="col">Fastest crack</th>
+              <th scope="col">Patterns</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((entry) => {
+              const verdict = buildVerdict(entry.analysis);
+              const fastest = [...entry.analysis.attacks].sort(
+                (left, right) => left.seconds - right.seconds,
+              )[0];
+              const kinds = [...kindsFor(entry)];
+              return (
+                <tr key={entry.id} className="comparison-row">
+                  <td className="table__num num">{entry.rank}</td>
+                  <th scope="row">
+                    {entry.label}
+                    <span className="ranking__sub num">
+                      {entry.analysis.codePointLength} characters
                     </span>
-                  ))
-                )}
-              </div>
-            </article>
-          );
-        })}
+                  </th>
+                  <td>
+                    <span className={`ranking__strength tier-${verdict.tier}`}>
+                      <span className="mini-meter" aria-hidden="true">
+                        {[0, 1, 2, 3, 4].map((step) => (
+                          <span
+                            key={step}
+                            data-filled={step <= verdict.tier ? 'true' : undefined}
+                          />
+                        ))}
+                      </span>
+                      {verdict.label}
+                    </span>
+                  </td>
+                  <td className="table__num num">
+                    {formatPowerOfTen(entry.analysis.guessesLog10)}
+                    <span className="ranking__sub">
+                      {formatGuesses(entry.analysis.guessesLog10)}
+                    </span>
+                  </td>
+                  <td>
+                    {fastest?.display ?? 'Unknown'}
+                    <span className="ranking__sub">{fastest?.label ?? ''}</span>
+                  </td>
+                  <td>
+                    {kinds.length === 0
+                      ? 'None found'
+                      : kinds
+                          .slice(0, 4)
+                          .map((kind) => PATTERN_LABELS[kind])
+                          .join(', ')}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
       {top && second ? (
-        <div className="difference-note">
-          <p className="eyebrow">What differs</p>
+        <div className="ranking__summary">
           {ratioLog >= 1 ? (
             <p>
-              <strong>{top.label}</strong> is estimated to require about{' '}
-              <strong>{formatPowerOfTen(ratioLog)}</strong> times more guesses than{' '}
+              <strong>{top.label}</strong> would take about{' '}
+              <strong className="num">{formatPowerOfTen(ratioLog)}</strong> times more guesses than{' '}
               <strong>{second.label}</strong>.
             </p>
           ) : ratioLog >= 0.3 ? (
             <p>
-              <strong>{top.label}</strong> is estimated to require somewhat more guesses than{' '}
-              <strong>{second.label}</strong>, but less than one full order of magnitude. Treat the
-              difference as suggestive, not decisive.
+              <strong>{top.label}</strong> would take somewhat more guesses than{' '}
+              <strong>{second.label}</strong>, but less than ten times as many. Treat the gap as a
+              hint, not a verdict.
             </p>
           ) : (
             <p>
-              <strong>{top.label}</strong> and <strong>{second.label}</strong> are within the
-              model's coarse resolution. Treat them as comparable rather than assuming the first
-              rank is meaningfully safer.
+              <strong>{top.label}</strong> and <strong>{second.label}</strong> are too close for the
+              model to separate. Treat them as equal.
             </p>
           )}
           {topAvoids.length > 0 ? (
             <p>
-              The stronger candidate does not rely on{' '}
+              {top.label} avoids what weakens {second.label}:{' '}
               {topAvoids.map((kind) => PATTERN_LABELS[kind].toLowerCase()).join(', ')}.
             </p>
+          ) : topContains.length > 0 && secondKinds.size > 0 ? (
+            <p>Both contain recognizable patterns. The difference is in how much of each.</p>
           ) : topContains.length > 0 ? (
             <p>
-              Both candidates contain recognized patterns. The difference is scale, not the presence
-              of a single weakness.
+              {top.label} contains a{' '}
+              {topContains.map((kind) => PATTERN_LABELS[kind].toLowerCase()).join(', ')}, but its
+              length more than makes up for it.
             </p>
           ) : null}
         </div>
-      ) : (
-        <p className="comparison-note">
-          Add at least two non-empty candidates to see a relative ranking.
-        </p>
-      )}
+      ) : null}
 
       {duplicateCount > 0 ? (
-        <p className="comparison-warning">
-          {duplicateCount} duplicate {duplicateCount === 1 ? 'candidate was' : 'candidates were'}{' '}
-          detected. Identical values cannot be meaningfully ranked against each other. Reusing one
-          value across accounts is the more important risk.
-        </p>
+        <Callout tone="warning" icon="alert" title="Duplicate candidates">
+          {duplicateCount} {duplicateCount === 1 ? 'candidate is' : 'candidates are'} identical to
+          another one, so they rank the same. Reusing one password across accounts is the bigger
+          risk.
+        </Callout>
       ) : null}
 
       <details className="disclosure">
-        <summary>Limits of comparing candidates</summary>
+        <summary>Limits of this comparison</summary>
         <div className="disclosure__body">
           <p>
-            Two candidates can receive the same score and still differ by orders of magnitude in
-            estimated guesses. That is why the raw orders of magnitude are shown. Conversely, a
-            small difference in the displayed rank may be noise rather than a meaningful security
-            difference.
+            The order comes from zxcvbn's estimated guesses, not from counting character types. Two
+            candidates can share a score and still be orders of magnitude apart, which is why the
+            guess counts are shown. A small gap may be noise.
           </p>
           <p>
-            The comparison does not know whether either candidate is reused, already breached, or
-            subject to a provider's own password policy. Use candidates you invented; do not paste
-            several live account passwords into any web page.
+            The model cannot tell whether a candidate is reused, already leaked, or allowed by a
+            given site.
           </p>
         </div>
       </details>

@@ -85,7 +85,7 @@ export function buildRecommendations(analysis: AnalysisResult): Recommendation[]
   } else if (analysis.score >= 3 && fastOfflineUnderDay && candidate.length === 0) {
     candidate.push({
       title: 'Add more length against fast offline attacks',
-      body: 'This candidate resists rate-limited logins, but a fast offline hash database (such as leaked MD5 or SHA-1 hashes) could crack it within hours. Add more random characters or use a six-word passphrase.',
+      body: 'This candidate resists rate-limited logins, but a fast offline hash database (such as leaked MD5 or SHA-1 hashes) could crack it in under a day. Add more random characters or use a six-word passphrase.',
       group: 'candidate',
     });
   } else if (analysis.score >= 3 && fastOfflineUnderYear && candidate.length === 0) {

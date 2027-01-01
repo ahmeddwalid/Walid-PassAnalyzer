@@ -35,7 +35,7 @@ export function ExportReport({ result, breach, disabled }: ExportReportProps) {
       }
       setState('success');
       setMessage(
-        `${format.toUpperCase()} exported locally. The report contains no password or matched word.`,
+        `${format === 'pdf' ? 'PDF' : 'Text'} report saved. It contains no password or matched word.`,
       );
     } catch {
       setState('error');
@@ -48,59 +48,41 @@ export function ExportReport({ result, breach, disabled }: ExportReportProps) {
   const busy = state === 'pdf' || state === 'text';
 
   return (
-    <section className="panel utility-card" aria-labelledby="export-title">
-      <div className="detail-card__head">
-        <div>
-          <h2 id="export-title" className="detail-card__title">
-            Export summary
-          </h2>
-          <p className="detail-card__subtitle">
-            Save a local PDF or text report with estimates, patterns, and advice. No password is
-            ever included.
-          </p>
-        </div>
-        <span className="local-tag">
-          <Icon name="shield" size={13} />
-          Local only
-        </span>
-      </div>
+    <section className="tool" aria-labelledby="export-title">
+      <h2 id="export-title" className="tool__title">
+        Save a report
+      </h2>
+      <p className="tool__text">
+        Download the result as a PDF or text file. The password and any matched list words are left
+        out.
+      </p>
 
-      <div className="export-actions">
+      <div className="tool__actions">
         <button
           type="button"
-          className="button button--secondary"
+          className="button"
           onClick={() => run('pdf')}
           disabled={disabled || busy}
         >
-          <Icon name="download" size={16} />
+          <Icon name="download" size={15} />
           {state === 'pdf' ? 'Building PDF...' : 'Export PDF'}
         </button>
         <button
           type="button"
-          className="button button--secondary"
+          className="button"
           onClick={() => run('text')}
           disabled={disabled || busy}
         >
-          <Icon name="download" size={16} />
+          <Icon name="download" size={15} />
           {state === 'text' ? 'Building text...' : 'Export text'}
         </button>
       </div>
-
-      {disabled ? (
-        <p className="export-note">
-          Wait for the current candidate to finish analysis before exporting.
-        </p>
-      ) : (
-        <p className="export-note">
-          Generated locally in this tab with generic metadata and zero imported dictionary words.
-        </p>
-      )}
 
       <p className="visually-hidden" role="status" aria-live="polite">
         {message}
       </p>
       {state === 'success' || state === 'error' ? (
-        <p className={`export-feedback export-feedback--${state}`}>{message}</p>
+        <p className={`tool__feedback tool__feedback--${state}`}>{message}</p>
       ) : null}
     </section>
   );

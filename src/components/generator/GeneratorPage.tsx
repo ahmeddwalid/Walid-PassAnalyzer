@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
-import { PageIntro } from '../layout/PageIntro';
-import { Icon } from '../Icon';
+import { PageHeader } from '../layout/PageHeader';
 import { PasswordGenerator } from './PasswordGenerator';
 import { PassphraseGenerator } from './PassphraseGenerator';
 
@@ -37,30 +36,12 @@ export default function GeneratorPage() {
 
   return (
     <div className="page page--generator">
-      <PageIntro
-        number="02"
-        label="Generation"
-        title={
-          <>
-            Randomness
-            <br />
-            <span className="display-title__accent">you can audit.</span>
-          </>
-        }
-        lede="Generate passwords and passphrases from a precisely defined space. Every selection uses the browser's cryptographic random source. There is no weak fallback, no hidden retry loop, and no decorative delay."
-        meta={
-          <>
-            <span className="hero-meta-item">
-              <span className="status-dot" aria-hidden="true" /> crypto.getRandomValues
-            </span>
-            <span className="hero-meta-item">unbiased selection</span>
-            <span className="hero-meta-item">fails closed</span>
-            <span className="hero-meta-item">generation entropy ≠ human guessability</span>
-          </>
-        }
+      <PageHeader
+        title="Generate a password"
+        description="Random passwords and passphrases from your browser's secure random source. Nothing is stored or sent."
       />
 
-      <div className="mode-tabs" role="tablist" aria-label="Generator type">
+      <div className="tabs" role="tablist" aria-label="Generator type">
         <button
           ref={(element) => {
             tabRefs.current[0] = element;
@@ -73,9 +54,8 @@ export default function GeneratorPage() {
           tabIndex={mode === 'password' ? 0 : -1}
           onClick={() => setMode('password')}
           onKeyDown={onKeyDown}
-          className="mode-tab"
+          className="tabs__tab"
         >
-          <Icon name="key" size={17} />
           Random password
         </button>
         <button
@@ -90,9 +70,8 @@ export default function GeneratorPage() {
           tabIndex={mode === 'passphrase' ? 0 : -1}
           onClick={() => setMode('passphrase')}
           onKeyDown={onKeyDown}
-          className="mode-tab"
+          className="tabs__tab"
         >
-          <Icon name="dictionary" size={17} />
           Passphrase
         </button>
       </div>

@@ -83,7 +83,7 @@ export interface AttackDefinition {
 export const ATTACK_DEFINITIONS: AttackDefinition[] = [
   {
     key: 'online_throttling_100_per_hour',
-    label: 'Throttled online',
+    label: 'Online, rate limited',
     model: 'online',
     rateLabel: '100 attempts / hour',
     assumption:
@@ -91,7 +91,7 @@ export const ATTACK_DEFINITIONS: AttackDefinition[] = [
   },
   {
     key: 'online_no_throttling_10_per_second',
-    label: 'Unthrottled online',
+    label: 'Online, no limits',
     model: 'online',
     rateLabel: '10 attempts / second',
     assumption:
@@ -134,12 +134,12 @@ export const PASSWORD_PRESETS: Record<
 > = {
   recommended: {
     name: 'Recommended',
-    description: '20 characters, all four common classes',
+    description: '20 characters with letters, digits and symbols',
     config: { ...DEFAULT_PASSWORD_CONFIG },
   },
   compatibility: {
     name: 'Maximum compatibility',
-    description: '16 characters, letters and digits, no look-alikes',
+    description: '16 letters and digits, no look-alikes',
     config: {
       ...DEFAULT_PASSWORD_CONFIG,
       length: 16,
@@ -149,7 +149,7 @@ export const PASSWORD_PRESETS: Record<
   },
   'high-security': {
     name: 'High security',
-    description: '32 characters, every class, full symbol pool',
+    description: '32 characters with letters, digits and symbols',
     config: {
       ...DEFAULT_PASSWORD_CONFIG,
       length: 32,
@@ -195,12 +195,12 @@ export const ANALYZER_EXAMPLES = [
   },
   {
     id: 'predictable-format',
-    label: 'Predictable format',
+    label: 'Season and year',
     value: 'Summer2024',
   },
   {
     id: 'leet',
-    label: 'Letter substitutions',
+    label: 'Swapped letters',
     value: 'Tr0ub4dor&3',
   },
 ] as const;

@@ -36,21 +36,21 @@ export function PasswordField({
   const count = codePointLength(password);
 
   return (
-    <section className="password-card" aria-label="Password analysis input">
-      <div className="password-card__top">
-        <label htmlFor={inputId} className="password-card__label">
+    <section className="entry" aria-label="Password to check">
+      <div className="entry__label-row">
+        <label htmlFor={inputId} className="entry__label">
           Password to analyze
         </label>
-        <span id={countId} className="password-card__count">
+        <span id={countId} className="entry__count num">
           {count.toLocaleString('en-US')} {count === 1 ? 'character' : 'characters'}
         </span>
       </div>
 
-      <div className="password-control" data-revealed={revealed ? 'true' : undefined}>
+      <div className="entry__control" data-revealed={revealed ? 'true' : undefined}>
         <input
           ref={inputRef}
           id={inputId}
-          className="password-input"
+          className="entry__input"
           type={revealed ? 'text' : 'password'}
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
@@ -60,44 +60,43 @@ export function PasswordField({
           autoCapitalize="none"
           spellCheck={false}
           inputMode="text"
-          placeholder="Type or paste a test password"
+          placeholder="Type or paste a password"
         />
-        <div className="password-control__actions">
+        <div className="entry__buttons">
           <button
             type="button"
-            className="field-icon-button"
+            className="field-button"
             onClick={() => {
               onClear();
               inputRef.current?.focus();
             }}
             disabled={password.length === 0}
             aria-label="Clear password field"
-            title="Clear password field"
+            title="Clear"
           >
-            <Icon name="x" size={18} />
+            <Icon name="x" size={17} />
           </button>
           <button
             type="button"
-            className="field-icon-button"
+            className="field-button"
             onClick={() => setRevealed((value) => !value)}
             aria-pressed={revealed}
             aria-label={revealed ? 'Hide password' : 'Show password'}
-            title={revealed ? 'Hide password' : 'Show password'}
+            title={revealed ? 'Hide' : 'Show'}
           >
-            <Icon name={revealed ? 'eyeOff' : 'eye'} size={19} />
+            <Icon name={revealed ? 'eyeOff' : 'eye'} size={17} />
           </button>
         </div>
       </div>
 
-      <div className="password-card__footer">
+      <div className="entry__meta">
         <p
           id={statusId}
-          className={`analysis-status analysis-status--${statusTone}`}
+          className={`entry__status entry__status--${statusTone}`}
           role="status"
           aria-live="polite"
         >
-          <span className="analysis-status__mark" aria-hidden="true" />
-          <span>{status}</span>
+          {status}
         </p>
 
         <span id={helpId} className="visually-hidden">
@@ -105,31 +104,26 @@ export function PasswordField({
         </span>
 
         <label
-          className="auto-clear-toggle"
-          title="Clears the input automatically after 5 minutes of inactivity. Only this toggle setting is saved locally."
+          className="checkbox checkbox--small"
+          title="Only this setting is saved in your browser, never the password."
         >
           <input
             type="checkbox"
             checked={autoClear}
             onChange={(event) => onAutoClearChange(event.target.checked)}
           />
-          <span>Auto-clear in 5 min</span>
+          <span>Clear after 5 minutes idle</span>
         </label>
       </div>
 
       {autoClearMessage ? (
-        <p className="auto-clear-note" role="status">
+        <p className="entry__note" role="status">
           {autoClearMessage}
         </p>
       ) : null}
 
       {error ? (
-        <Callout
-          tone="danger"
-          icon="alert"
-          title="Unable to analyze"
-          className="password-card__error"
-        >
+        <Callout tone="danger" icon="alert" title="Unable to analyze">
           {error}
         </Callout>
       ) : null}

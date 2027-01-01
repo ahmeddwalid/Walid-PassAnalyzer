@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PASSPHRASE_MAX_WORDS, PASSPHRASE_MIN_WORDS } from '../../constants';
 import { useDictionaries } from '../../contexts/DictionaryContext';
-import { formatBits, formatNumber } from '../../lib/format';
+import { formatNumber } from '../../lib/format';
 import {
   generatePassphrase,
   GeneratorConfigurationError,
@@ -35,10 +35,10 @@ function messageFor(error: unknown): string {
 }
 
 const SEPARATORS = [
-  { value: '-', label: 'Hyphen' },
-  { value: ' ', label: 'Space' },
-  { value: '.', label: 'Period' },
-  { value: '_', label: 'Underscore' },
+  { value: '-', label: 'Hyphen', sample: '-' },
+  { value: ' ', label: 'Space', sample: '␣' },
+  { value: '.', label: 'Period', sample: '.' },
+  { value: '_', label: 'Underscore', sample: '_' },
 ];
 
 export function PassphraseGenerator() {
@@ -51,10 +51,9 @@ export function PassphraseGenerator() {
   const [customDictionaryId, setCustomDictionaryId] = useState('');
   const [result, setResult] = useState<PassphraseGenerationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(false);
-  const generatedOnce = useRef(false);
   const requestId = useRef(0);
+  const generatedOnce = useRef(false);
 
   const effectiveCustomId = customDictionaryId || customDictionaries[0]?.id || '';
   const selectedCustom = customDictionaries.find(
@@ -86,7 +85,6 @@ export function PassphraseGenerator() {
         });
         if (requestId.current !== currentRequest) return;
         setResult(next);
-        setDirty(false);
       } catch (caught) {
         if (requestId.current !== currentRequest) return;
         setResult(null);
@@ -98,33 +96,38 @@ export function PassphraseGenerator() {
     [customDictionaries],
   );
 
+  const missingCustom = config.wordList === 'custom' && customDictionaries.length === 0;
+
   useEffect(() => {
     if (generatedOnce.current) return;
     generatedOnce.current = true;
     void generateWith(DEFAULT_CONFIG, '');
   }, [generateWith]);
 
+  // Regenerate on every change so the output always matches the settings.
   const update = (patch: Partial<PassphraseGeneratorConfig>) => {
-    setConfig((current) => ({ ...current, ...patch }));
-    setDirty(true);
+    const next = { ...config, ...patch };
+    setConfig(next);
+    if (next.wordList !== 'custom' || customDictionaries.length > 0) {
+      void generateWith(next, effectiveCustomId);
+    }
+  };
+
+  const selectCustomDictionary = (id: string) => {
+    setCustomDictionaryId(id);
+    void generateWith(config, id);
   };
 
   const handleGenerate = () => {
     void generateWith(config, effectiveCustomId);
   };
 
-  const setWordCount = (wordCount: number) => {
-    const next = { ...config, wordCount };
-    setConfig(next);
-    void generateWith(next, effectiveCustomId);
-  };
-
   const wordListOptions: Array<{ id: PassphraseWordListId; label: string }> = [
-    { id: 'eff-large', label: 'EFF Large · 7,776 words' },
-    { id: 'eff-short', label: 'EFF Short · 1,296 words' },
+    { id: 'eff-large', label: 'EFF large list, 7,776 words' },
+    { id: 'eff-short', label: 'EFF short list, 1,296 words' },
     ...customDictionaries.map((dictionary) => ({
       id: 'custom' as const,
-      label: `${dictionary.name} · ${formatNumber(dictionary.words.length)} words`,
+      label: `${dictionary.name}, ${formatNumber(dictionary.words.length)} words`,
     })),
   ];
 
@@ -134,269 +137,220 @@ export function PassphraseGenerator() {
     new Map(wordListOptions.map((option) => [option.id, option])).values(),
   );
 
+  const presetSeparator = SEPARATORS.some((separator) => separator.value === config.separator);
+
   return (
-    <div className="generator-layout">
-      <div className="generator-primary">
-        <GeneratorOutput
-          value={result?.value ?? ''}
-          label="Generated passphrase"
-          loading={loading}
-          dirty={dirty}
-          error={error}
-          onRegenerate={handleGenerate}
-          meta={
-            result ? (
-              <div className="secret-metrics">
-                <div>
-                  <span>Words</span>
-                  <strong>{result.wordCount}</strong>
-                </div>
-                <div>
-                  <span>Length</span>
-                  <strong>{Array.from(result.value).length}</strong>
-                </div>
-                <div>
-                  <span>Entropy</span>
-                  <strong>{formatBits(result.entropyBits)}</strong>
-                </div>
-                <div>
-                  <span>List</span>
-                  <strong>{formatNumber(result.listSize)}</strong>
-                </div>
-              </div>
-            ) : (
-              <p className="mono-meta">No passphrase generated yet.</p>
-            )
-          }
-          footnote={
-            result ? (
-              <>
-                <EntropyReadout
-                  bits={result.entropyBits}
-                  searchSpaceLog10={result.entropyBits / Math.log2(10)}
-                  poolLabel={`${formatNumber(result.listSize)} words in ${result.wordListName}`}
-                  breakdown={[
-                    { label: `${result.wordCount} words`, bits: result.breakdown.words },
-                    ...(result.breakdown.capitalization > 0
-                      ? [{ label: 'Random capitalization', bits: result.breakdown.capitalization }]
-                      : []),
-                    ...(result.breakdown.number > 0
-                      ? [{ label: 'Two-digit suffix', bits: result.breakdown.number }]
-                      : []),
-                  ]}
-                />
-                {result.warnings.length > 0 ? (
-                  <div className="generator-warnings">
-                    <p className="eyebrow">Consider</p>
-                    <ul>
-                      {result.warnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </>
-            ) : null
-          }
-        />
-
-        <section className="generator-explainer">
-          <p className="eyebrow">Why words</p>
-          <h2>Memorability is a security property too.</h2>
-          <p>
-            A passphrase drawn uniformly from a large word list can be both strong and memorable.
-            Six EFF Large words give about 77.5 bits from the words alone. The words are selected
-            independently with the browser's cryptographic random source, not by a weaker
-            pseudo-random shortcut.
-          </p>
-          <div className="explainer-facts">
-            <div>
-              <span className="mono-meta">default</span>
-              <strong>6 words · 77.5 bits</strong>
-            </div>
-            <div>
-              <span className="mono-meta">list</span>
-              <strong>EFF Large · 7,776</strong>
-            </div>
-            <div>
-              <span className="mono-meta">selection</span>
-              <strong>uniform index sampling</strong>
-            </div>
-          </div>
-          <p className="explainer-note">
-            Capitalization rules and a fixed two-digit suffix add little compared with another
-            randomly selected word. A suffix is not a substitute for length.
-          </p>
-        </section>
-      </div>
-
-      <aside className="generator-controls" aria-label="Passphrase generator controls">
-        <div className="panel">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">Configuration</p>
-              <h2 className="panel-title">Choose the word space</h2>
-            </div>
-          </div>
-
-          <div className="control-group">
-            <span className="field-label">Word count</span>
-            <div className="word-presets" role="group" aria-label="Word count presets">
-              {[4, 6, 8].map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  className="word-preset"
-                  aria-pressed={config.wordCount === count}
-                  onClick={() => setWordCount(count)}
-                >
-                  <strong>{count}</strong>
-                  <span>{count === 6 ? 'recommended' : count === 4 ? 'compact' : 'longer'}</span>
-                </button>
-              ))}
-            </div>
-            <input
-              type="range"
-              min={PASSPHRASE_MIN_WORDS}
-              max={PASSPHRASE_MAX_WORDS}
-              value={config.wordCount}
-              onChange={(event) => update({ wordCount: Number(event.target.value) })}
-              aria-label="Passphrase word count"
-              className="range-input"
+    <div className="generator">
+      <GeneratorOutput
+        value={result?.value ?? ''}
+        label="Generated passphrase"
+        loading={loading}
+        error={error}
+        canRegenerate={!missingCustom}
+        onRegenerate={handleGenerate}
+      >
+        {result ? (
+          <>
+            <EntropyReadout
+              bits={result.entropyBits}
+              searchSpaceLog10={result.entropyBits / Math.log2(10)}
+              poolLabel={`${result.wordCount} words, each drawn from ${formatNumber(result.listSize)} in ${result.wordListName}`}
+              facts={[
+                { label: 'Words', value: String(result.wordCount) },
+                { label: 'Length', value: String(Array.from(result.value).length) },
+              ]}
+              breakdown={[
+                { label: `${result.wordCount} words`, bits: result.breakdown.words },
+                ...(result.breakdown.capitalization > 0
+                  ? [{ label: 'Random capitalization', bits: result.breakdown.capitalization }]
+                  : []),
+                ...(result.breakdown.number > 0
+                  ? [{ label: 'Two-digit number', bits: result.breakdown.number }]
+                  : []),
+              ]}
             />
-            <div className="range-ends">
-              <span>{PASSPHRASE_MIN_WORDS}</span>
-              <span>{config.wordCount} words</span>
-              <span>{PASSPHRASE_MAX_WORDS}</span>
-            </div>
-          </div>
-
-          <div className="control-group">
-            <label className="field-label" htmlFor="word-list">
-              Word list
-            </label>
-            <select
-              id="word-list"
-              className="select-input"
-              value={config.wordList}
-              onChange={(event) => update({ wordList: event.target.value as PassphraseWordListId })}
-            >
-              {uniqueWordListOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            {selectedMeta ? (
-              <p className="field-hint">
-                {selectedMeta.description} · {selectedMeta.license}
-              </p>
+            {result.warnings.length > 0 ? (
+              <ul className="plain-list output__warnings">
+                {result.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
             ) : null}
+          </>
+        ) : null}
+      </GeneratorOutput>
+
+      <section className="settings" aria-labelledby="passphrase-settings-title">
+        <h2 id="passphrase-settings-title" className="settings__title">
+          Settings
+        </h2>
+
+        <div className="settings__grid">
+          <div className="settings__column">
+            <div className="field">
+              <div className="field__row">
+                <label htmlFor="word-count" className="field__label">
+                  Words
+                </label>
+                <span className="field__value num">{config.wordCount}</span>
+              </div>
+              <input
+                id="word-count"
+                type="range"
+                min={PASSPHRASE_MIN_WORDS}
+                max={PASSPHRASE_MAX_WORDS}
+                value={config.wordCount}
+                onChange={(event) => update({ wordCount: Number(event.target.value) })}
+                aria-label="Passphrase word count"
+                className="range"
+              />
+              <div className="range__ends num" aria-hidden="true">
+                <span>{PASSPHRASE_MIN_WORDS}</span>
+                <span>{PASSPHRASE_MAX_WORDS}</span>
+              </div>
+              <p className="field__hint">
+                Six words is a good default. Each extra word helps more than any other option.
+              </p>
+            </div>
+
+            <div className="field">
+              <label className="field__label" htmlFor="word-list">
+                Word list
+              </label>
+              <select
+                id="word-list"
+                className="input select"
+                value={config.wordList}
+                onChange={(event) =>
+                  update({ wordList: event.target.value as PassphraseWordListId })
+                }
+              >
+                {uniqueWordListOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {selectedMeta ? <p className="field__hint">{selectedMeta.description}</p> : null}
+            </div>
+
             {config.wordList === 'custom' && customDictionaries.length > 0 ? (
-              <>
-                <label className="field-label" htmlFor="custom-list">
-                  Custom dictionary
+              <div className="field">
+                <label className="field__label" htmlFor="custom-list">
+                  Your list
                 </label>
                 <select
                   id="custom-list"
-                  className="select-input"
+                  className="input select"
                   value={effectiveCustomId}
-                  onChange={(event) => setCustomDictionaryId(event.target.value)}
+                  onChange={(event) => selectCustomDictionary(event.target.value)}
                 >
                   {customDictionaries.map((dictionary) => (
                     <option key={dictionary.id} value={dictionary.id}>
-                      {dictionary.name} · {formatNumber(dictionary.words.length)} words
+                      {dictionary.name}, {formatNumber(dictionary.words.length)} words
                     </option>
                   ))}
                 </select>
                 {selectedCustom ? (
-                  <p className="field-hint">
-                    Each word adds {Math.log2(selectedCustom.words.length).toFixed(1)} bits. Small
-                    custom lists can be much weaker than the EFF lists.
+                  <p className="field__hint">
+                    Each word adds {Math.log2(selectedCustom.words.length).toFixed(1)} bits. A short
+                    list is much weaker than the EFF lists.
                   </p>
                 ) : null}
-              </>
+              </div>
             ) : null}
-            {config.wordList === 'custom' && customDictionaries.length === 0 ? (
-              <Callout tone="warning" icon="alert" title="No custom dictionary is active">
-                Import and enable a dictionary on the Dictionaries page, or choose an EFF list.
+            {missingCustom ? (
+              <Callout tone="warning" icon="alert" title="No word list is turned on">
+                Import one on the Dictionaries page, or pick an EFF list.
               </Callout>
             ) : null}
           </div>
 
-          <div className="control-group">
-            <span className="field-label">Separator</span>
-            <div className="separator-buttons" role="group" aria-label="Word separator">
-              {SEPARATORS.map((separator) => (
-                <button
-                  key={separator.label}
-                  type="button"
-                  className="separator-button"
-                  aria-pressed={config.separator === separator.value}
-                  onClick={() => update({ separator: separator.value })}
-                >
-                  {separator.label}
-                </button>
-              ))}
+          <div className="settings__column">
+            <fieldset className="field">
+              <legend className="field__label">Separator</legend>
+              <div className="segmented segmented--small" role="group" aria-label="Word separator">
+                {SEPARATORS.map((separator) => (
+                  <button
+                    key={separator.label}
+                    type="button"
+                    className="segmented__item"
+                    aria-pressed={config.separator === separator.value}
+                    onClick={() => update({ separator: separator.value })}
+                  >
+                    {separator.label}
+                  </button>
+                ))}
+              </div>
+              <label className="field__sublabel" htmlFor="custom-separator">
+                Or type your own
+              </label>
+              <input
+                id="custom-separator"
+                className="input input--short"
+                type="text"
+                maxLength={8}
+                value={presetSeparator ? '' : config.separator}
+                onChange={(event) => update({ separator: event.target.value })}
+                placeholder="None"
+              />
+            </fieldset>
+
+            <div className="field">
+              <label className="field__label" htmlFor="capitalization">
+                Capitalization
+              </label>
+              <select
+                id="capitalization"
+                className="input select"
+                value={config.capitalization}
+                onChange={(event) =>
+                  update({
+                    capitalization: event.target
+                      .value as PassphraseGeneratorConfig['capitalization'],
+                  })
+                }
+              >
+                <option value="none">None</option>
+                <option value="first">First word</option>
+                <option value="all">Every word</option>
+                <option value="random">Random, per word</option>
+              </select>
+              <p className="field__hint">
+                A fixed rule adds nothing an attacker does not already assume. Random case adds a
+                little, at the cost of being harder to remember.
+              </p>
             </div>
-            <input
-              className="text-input"
-              type="text"
-              maxLength={8}
-              value={config.separator}
-              onChange={(event) => update({ separator: event.target.value })}
-              placeholder="Custom separator"
-              aria-label="Custom separator"
-            />
-            {config.separator.length === 0 ? (
-              <p className="field-hint">An empty separator joins the words directly.</p>
-            ) : null}
-          </div>
 
-          <div className="control-group">
-            <label className="field-label" htmlFor="capitalization">
-              Capitalization
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={config.includeNumber}
+                onChange={(event) => update({ includeNumber: event.target.checked })}
+              />
+              <span className="checkbox__text">
+                Add a two-digit number
+                <span className="checkbox__hint">For sites that insist on a digit</span>
+              </span>
             </label>
-            <select
-              id="capitalization"
-              className="select-input"
-              value={config.capitalization}
-              onChange={(event) =>
-                update({
-                  capitalization: event.target.value as PassphraseGeneratorConfig['capitalization'],
-                })
-              }
-            >
-              <option value="none">None (lowercase)</option>
-              <option value="first">First word only</option>
-              <option value="all">Every word</option>
-              <option value="random">Random per word</option>
-            </select>
-            <p className="field-hint">
-              Deterministic capitalization is known to an attacker and adds no entropy. Random case
-              adds one decision per word but can hurt memorability.
-            </p>
           </div>
-
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={config.includeNumber}
-              onChange={(event) => update({ includeNumber: event.target.checked })}
-            />
-            <span>Append a two-digit number (10-99)</span>
-          </label>
-
-          <button
-            type="button"
-            className="button button--primary button--wide"
-            onClick={handleGenerate}
-            disabled={loading || (config.wordList === 'custom' && customDictionaries.length === 0)}
-          >
-            {loading ? 'Generating...' : 'Generate passphrase'}
-          </button>
         </div>
-      </aside>
+      </section>
+
+      <details className="disclosure disclosure--section">
+        <summary>Why passphrases work</summary>
+        <div className="disclosure__body">
+          <p>
+            Words picked at random from a large list are both strong and easy to remember. Six words
+            from the EFF large list give about 77.5 bits from the words alone. Each word is drawn
+            independently with <code>crypto.getRandomValues</code>.
+          </p>
+          <p>
+            Capitalization rules and a number on the end add very little. If you want more strength,
+            add another word.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }

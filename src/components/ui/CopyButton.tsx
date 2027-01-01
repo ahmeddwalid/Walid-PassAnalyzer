@@ -8,6 +8,7 @@ interface CopyButtonProps {
   copiedLabel?: string;
   className?: string;
   disabled?: boolean;
+  primary?: boolean;
 }
 
 type CopyState = 'idle' | 'copied' | 'error';
@@ -18,6 +19,7 @@ export function CopyButton({
   copiedLabel = 'Copied',
   className = '',
   disabled = false,
+  primary = false,
 }: CopyButtonProps) {
   const [state, setState] = useState<CopyState>('idle');
   const [message, setMessage] = useState('');
@@ -51,7 +53,7 @@ export function CopyButton({
     <span className={`copy-control ${className}`.trim()}>
       <button
         type="button"
-        className="button button--secondary button--compact"
+        className={`button${primary ? ' button--primary' : ''}`}
         onClick={handleCopy}
         disabled={disabled || !value}
         aria-label={label}
