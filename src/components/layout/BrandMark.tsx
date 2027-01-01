@@ -2,30 +2,36 @@ interface BrandMarkProps {
   size?: number;
 }
 
+/**
+ * The asterisk that masks a password, with one arm broken off. The loose
+ * arm is the one weak spot the analyzer finds.
+ */
+const ARMS = [
+  'M16 16V3.8',
+  'M16 16L26.57 22.1',
+  'M16 16V28.2',
+  'M16 16L5.43 22.1',
+  'M16 16L5.43 9.9',
+];
+const LOOSE_ARM = 'M21.37 12.9L27.26 9.5';
+
 export function BrandMark({ size = 28 }: BrandMarkProps) {
   return (
     <svg
       className="brand-mark"
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 32 32"
       aria-hidden="true"
       focusable="false"
+      fill="none"
+      strokeWidth="4.6"
+      strokeLinecap="round"
     >
-      <rect x="2" y="2" width="32" height="32" rx="8" fill="var(--mark-bg)" />
-      <circle
-        cx="18"
-        cy="18.5"
-        r="7.5"
-        fill="none"
-        stroke="var(--mark-ink)"
-        strokeWidth="2.5"
-        strokeDasharray="36 12"
-        strokeDashoffset="3"
-        strokeLinecap="round"
-      />
-      <path d="M18 7.5v3" stroke="var(--mark-ink)" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="18" cy="18.5" r="2.8" fill="var(--mark-accent)" />
+      {ARMS.map((d) => (
+        <path key={d} d={d} stroke="var(--ink)" />
+      ))}
+      <path d={LOOSE_ARM} stroke="var(--brand-accent)" />
     </svg>
   );
 }

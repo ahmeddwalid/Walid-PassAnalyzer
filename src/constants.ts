@@ -201,7 +201,7 @@ export const ANALYZER_EXAMPLES = [
   {
     id: 'leet',
     label: 'Swapped letters',
-    value: 'Tr0ub4dor&3',
+    value: 'P@ssw0rd2024',
   },
 ] as const;
 

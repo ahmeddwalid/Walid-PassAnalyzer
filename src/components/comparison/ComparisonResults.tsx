@@ -29,6 +29,7 @@ export function ComparisonResults({ entries, duplicateCount, updating }: Compari
   });
 
   const top = sorted[0];
+  const maxLog = Math.max(1, ...sorted.map((entry) => entry.analysis.guessesLog10));
   const second = sorted[1];
   const ratioLog = top && second ? top.analysis.guessesLog10 - second.analysis.guessesLog10 : 0;
 
@@ -75,7 +76,7 @@ export function ComparisonResults({ entries, duplicateCount, updating }: Compari
               const kinds = [...kindsFor(entry)];
               return (
                 <tr key={entry.id} className="comparison-row">
-                  <td className="table__num num">{entry.rank}</td>
+                  <td className="table__num ranking__rank">{entry.rank}</td>
                   <th scope="row">
                     {entry.label}
                     <span className="ranking__sub num">
@@ -95,8 +96,15 @@ export function ComparisonResults({ entries, duplicateCount, updating }: Compari
                       {verdict.label}
                     </span>
                   </td>
-                  <td className="table__num num">
+                  <td className={`table__num tier-${verdict.tier}`}>
                     {formatPowerOfTen(entry.analysis.guessesLog10)}
+                    <span className="guess-bar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${Math.max(4, (entry.analysis.guessesLog10 / maxLog) * 100)}%`,
+                        }}
+                      />
+                    </span>
                     <span className="ranking__sub">
                       {formatGuesses(entry.analysis.guessesLog10)}
                     </span>

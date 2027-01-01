@@ -50,57 +50,73 @@
     'Onest Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Neutral surfaces. Colour is reserved for state, not decoration. */
-  --bg: #f7f7f5;
+  --bg: #f4f6fb;
+  --topbar: rgba(244, 246, 251, 0.82);
   --surface: #ffffff;
-  --surface-2: #f2f2ef;
-  --surface-3: #e9e9e5;
-  --line: #e3e3de;
-  --line-strong: #cdcdc7;
+  --surface-2: #f5f7fb;
+  --surface-3: #e9edf5;
+  --line: #e2e6ef;
+  --line-strong: #c8cfdd;
 
-  --ink: #1b1b1d;
-  --ink-2: #3b3b40;
-  --ink-3: #5c5c63;
-  --ink-4: #6b6b72;
+  --ink: #121726;
+  --ink-2: #343b4f;
+  --ink-3: #535b70;
+  --ink-4: #646c80;
 
-  --accent: #2453c4;
-  --accent-hover: #1c43a3;
-  --accent-bg: #eaf0fd;
+  /* One colour per tool. Fills carry white text in this theme. */
+  --c-analyze: #2f63e6;
+  --c-analyze-text: #2552c9;
+  --c-generate: #067a5c;
+  --c-generate-text: #05704f;
+  --c-compare: #b35300;
+  --c-compare-text: #9c4900;
+  --c-dictionaries: #c2256f;
+  --c-dictionaries-text: #b01f64;
+  --c-guide: #6b44d6;
+  --c-guide-text: #5d38c4;
+  --c-fill-ink: #ffffff;
+  --glow-strength: 14%;
+  --soft-strength: 10%;
 
-  --invert-bg: #1b1b1d;
-  --invert-ink: #ffffff;
-  --invert-hover: #35353a;
+  --s0: #d92d3a;
+  --s1: #d45a0a;
+  --s2: #a06800;
+  --s3: #1f8a45;
+  --s4: #0a8466;
+  --s0-bg: #fdeef0;
+  --s1-bg: #fef1e7;
+  --s2-bg: #fdf5e0;
+  --s3-bg: #e7f6ec;
+  --s4-bg: #e2f5ef;
+  --s-empty: #e1e5ee;
 
-  --s0: #c8262d;
-  --s0-bg: #fdf0f0;
-  --s1: #c24f0a;
-  --s1-bg: #fdf3ec;
-  --s2: #9a6100;
-  --s2-bg: #fcf6e6;
-  --s3: #2d7d46;
-  --s3-bg: #edf6ef;
-  --s4: #1f7a4f;
-  --s4-bg: #e9f5ee;
-  --s-empty: #e3e3de;
+  --danger: #d92d3a;
+  --danger-bg: #fdeef0;
+  --warning: #9a6300;
+  --warning-bg: #fdf5e0;
+  --positive: #1d7f46;
+  --positive-bg: #e6f5eb;
 
-  --danger: #c8262d;
-  --danger-bg: #fdf0f0;
-  --warning: #8f5a00;
-  --warning-bg: #fcf6e6;
-  --positive: #1f7a4f;
-  --positive-bg: #e9f5ee;
+  --ch-digit: #2552c9;
+  --ch-symbol: #c2256f;
+  --ch-muted: #8a91a3;
 
-  --focus: #2453c4;
-  --selection: #d7e2fb;
+  --p-dictionary: #e07b1f;
+  --p-spatial: #7b5ce6;
+  --p-repeat: #dd4f86;
+  --p-sequence: #1f97d1;
+  --p-regex: #c49a06;
+  --p-date: #3ea356;
+  --p-none: #c8cfdd;
 
-  --mark-bg: #1b1b1d;
-  --mark-ink: #ffffff;
-  --mark-accent: #6f9bff;
+  --brand-accent: var(--c-analyze);
 
-  --shadow-sm: 0 1px 2px rgba(20, 20, 24, 0.05);
-  --shadow-pop: 0 8px 24px rgba(20, 20, 24, 0.12), 0 1px 2px rgba(20, 20, 24, 0.08);
+  --shadow-sm: 0 1px 2px rgba(18, 23, 38, 0.06);
+  --shadow-md: 0 1px 2px rgba(18, 23, 38, 0.05), 0 6px 20px rgba(18, 23, 38, 0.06);
+  --shadow-pop: 0 12px 32px rgba(18, 23, 38, 0.16), 0 1px 3px rgba(18, 23, 38, 0.1);
 
-  --radius: 8px;
+  --radius: 12px;
+  --radius-md: 8px;
   --radius-sm: 6px;
 
   --text-xs: 0.75rem;
@@ -109,64 +125,123 @@
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
+  --text-2xl: 2rem;
 
-  --container: 1120px;
-  --reading: 720px;
-  --header-height: 56px;
+  --content: 1040px;
+  --reading: 700px;
+  --header-height: 64px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration: 140ms;
+  --duration: 150ms;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #111113;
-  --surface: #18181b;
-  --surface-2: #1f1f23;
-  --surface-3: #27272c;
-  --line: #2b2b30;
-  --line-strong: #3c3c43;
+  --bg: #0b0f1a;
+  --topbar: rgba(11, 15, 26, 0.78);
+  --surface: #121827;
+  --surface-2: #171e30;
+  --surface-3: #202942;
+  --line: #222a3f;
+  --line-strong: #334060;
 
-  --ink: #ededef;
-  --ink-2: #c8c8cd;
-  --ink-3: #a0a0a8;
-  --ink-4: #8b8b93;
+  --ink: #eef1f8;
+  --ink-2: #c6ccdb;
+  --ink-3: #9aa3b8;
+  --ink-4: #8a93aa;
 
-  --accent: #8aaeff;
-  --accent-hover: #adc6ff;
-  --accent-bg: #1c2438;
+  /* Bright fills carry dark text in this theme. */
+  --c-analyze: #6c9bff;
+  --c-analyze-text: #8fb3ff;
+  --c-generate: #34d9a5;
+  --c-generate-text: #4fe3b4;
+  --c-compare: #ffb23e;
+  --c-compare-text: #ffc15e;
+  --c-dictionaries: #ff6fa8;
+  --c-dictionaries-text: #ff8bb9;
+  --c-guide: #b08cff;
+  --c-guide-text: #c1a4ff;
+  --c-fill-ink: #0b0f1a;
+  --glow-strength: 20%;
+  --soft-strength: 14%;
 
-  --invert-bg: #ededef;
-  --invert-ink: #111113;
-  --invert-hover: #ffffff;
+  --s0: #ff5d6c;
+  --s1: #ff8f3f;
+  --s2: #ffd04d;
+  --s3: #5fdc8a;
+  --s4: #2fe0b6;
+  --s0-bg: #2b1520;
+  --s1-bg: #2b1d17;
+  --s2-bg: #2a2517;
+  --s3-bg: #13271f;
+  --s4-bg: #0f2927;
+  --s-empty: #252e47;
 
-  --s0: #ff6b6b;
-  --s0-bg: #2c1718;
-  --s1: #ff8f4d;
-  --s1-bg: #2d1c12;
-  --s2: #f2c14e;
-  --s2-bg: #2a2413;
-  --s3: #63c785;
-  --s3-bg: #15261b;
-  --s4: #4cc38a;
-  --s4-bg: #13271d;
-  --s-empty: #2b2b30;
+  --danger: #ff6b78;
+  --danger-bg: #2b1520;
+  --warning: #ffd04d;
+  --warning-bg: #2a2517;
+  --positive: #5fdc8a;
+  --positive-bg: #13271f;
 
-  --danger: #ff6b6b;
-  --danger-bg: #2c1718;
-  --warning: #f2c14e;
-  --warning-bg: #2a2413;
-  --positive: #4cc38a;
-  --positive-bg: #13271d;
+  --ch-digit: #8fb3ff;
+  --ch-symbol: #ff8bb9;
+  --ch-muted: #6b7590;
 
-  --focus: #8aaeff;
-  --selection: #2a3a63;
+  --p-dictionary: #ffa24a;
+  --p-spatial: #a68cff;
+  --p-repeat: #ff7aa8;
+  --p-sequence: #4cc3ff;
+  --p-regex: #f2c94c;
+  --p-date: #6fd47c;
+  --p-none: #313b57;
 
-  --mark-bg: #ededef;
-  --mark-ink: #111113;
-  --mark-accent: #3d6fe0;
+  --brand-accent: var(--c-analyze);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * The active tool sets the accent. Everything that says "accent" follows it,
+ * so the whole page shifts colour when you switch tools.
+ */
+[data-tool='analyze'] {
+  --accent: var(--c-analyze);
+  --accent-text: var(--c-analyze-text);
+}
+
+[data-tool='generate'] {
+  --accent: var(--c-generate);
+  --accent-text: var(--c-generate-text);
+}
+
+[data-tool='compare'] {
+  --accent: var(--c-compare);
+  --accent-text: var(--c-compare-text);
+}
+
+[data-tool='dictionaries'] {
+  --accent: var(--c-dictionaries);
+  --accent-text: var(--c-dictionaries-text);
+}
+
+[data-tool='guide'] {
+  --accent: var(--c-guide);
+  --accent-text: var(--c-guide-text);
+}
+
+:root,
+[data-tool] {
+  --accent-ink: var(--c-fill-ink);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) var(--soft-strength), var(--surface));
+  --focus: var(--accent-text);
+  --selection: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+:root {
+  --accent: var(--c-analyze);
+  --accent-text: var(--c-analyze-text);
 }

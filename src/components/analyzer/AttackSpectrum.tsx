@@ -7,9 +7,9 @@ export function AttackSpectrum() {
         How the crack times are estimated
       </h3>
       <p className="detail-section__intro">
-        Each time assumes the attacker tries likely guesses first and succeeds about halfway
-        through. Real hardware, hashing settings and rate limits can move these by orders of
-        magnitude.
+        Each time is the estimated number of guesses divided by the attacker's speed, with the most
+        likely guesses tried first. Real hardware, hashing settings and rate limits can move these
+        by orders of magnitude.
       </p>
       <dl className="assumptions">
         {ATTACK_DEFINITIONS.map((definition) => (

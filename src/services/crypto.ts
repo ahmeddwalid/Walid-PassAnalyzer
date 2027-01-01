@@ -124,17 +124,6 @@ export function secureRandomInt(maxExclusive: number): number {
   }
 }
 
-/** Uniform floating point value in [0, 1), built from 53 random bits. */
-export function secureRandomUnit(): number {
-  const words = new Uint32Array(2);
-  cryptoProvider().getRandomValues(words);
-  const high = words[0];
-  const low = words[1];
-  if (high === undefined || low === undefined) throw new SecureRandomUnavailableError();
-  const value = high * 2 ** 21 + (low >>> 11);
-  return value / 2 ** 53;
-}
-
 interface CharacterClass {
   key: string;
   label: string;
@@ -280,91 +269,94 @@ function buildPool(config: PasswordGeneratorConfig): {
   return { pool, requiredMask, classLabels };
 }
 
-function logAdd(left: number, right: number): number {
-  if (left === -Infinity) return right;
-  if (right === -Infinity) return left;
-  const max = Math.max(left, right);
-  return max + Math.log1p(Math.exp(-Math.abs(left - right)));
+/**
+ * Uniform random integer in [0, bound) for arbitrarily large bounds. Draws just
+ * enough random bytes to cover the bound, masks off the excess high bits and
+ * rejects values outside the range, so every outcome is exactly equally likely.
+ */
+export function secureRandomBigInt(bound: bigint): bigint {
+  if (bound <= 0n) {
+    throw new GeneratorConfigurationError('Random bound must be a positive integer.');
+  }
+  if (bound === 1n) return 0n;
+  const bits = (bound - 1n).toString(2).length;
+  const byteCount = Math.ceil(bits / 8);
+  const excessBits = byteCount * 8 - bits;
+  for (;;) {
+    const bytes = secureRandomBytes(byteCount);
+    const first = bytes[0];
+    if (first === undefined) throw new SecureRandomUnavailableError();
+    bytes[0] = first & (0xff >> excessBits);
+    let value = 0n;
+    for (const byte of bytes) value = (value << 8n) | BigInt(byte);
+    if (value < bound) return value;
+  }
+}
+
+/** Base-2 logarithm of a positive bigint, accurate to double precision. */
+export function log2BigInt(value: bigint): number {
+  if (value <= 0n) return -Infinity;
+  const bits = value.toString(2).length;
+  if (bits <= 53) return Math.log2(Number(value));
+  const shift = BigInt(bits - 53);
+  return Math.log2(Number(value >> shift)) + Number(shift);
 }
 
 /**
- * Generates a password uniformly from the space of strings that satisfy every
- * selected class guarantee. The exact constrained search space is computed with
- * dynamic programming, then sampled position by position.
+ * Generates a password uniformly from the set of strings that satisfy every
+ * selected class guarantee.
+ *
+ * counts[r][m] is the exact number of strings of length r whose characters
+ * cover every class in mask m. One uniform integer below the total picks a
+ * single string from that set, which is then decoded position by position.
+ * All arithmetic is exact (bigint), so there is no modulo or rounding bias and
+ * no retry-until-it-fits loop that would skew the distribution.
  */
 export function generatePassword(config: PasswordGeneratorConfig): PasswordGenerationResult {
   const { pool, requiredMask, classLabels } = buildPool(config);
-  const classCount = classLabels.length;
-  const maskCount = 1 << classCount;
+  const maskCount = 1 << classLabels.length;
   const length = config.length;
 
-  const logCounts: number[][] = Array.from({ length: length + 1 }, () =>
-    Array<number>(maskCount).fill(-Infinity),
-  );
-  const firstRow = logCounts[0];
-  if (!firstRow) throw new Error('Internal DP allocation failed.');
-  firstRow[0] = 0;
+  const counts: bigint[][] = [Array<bigint>(maskCount).fill(0n)];
+  const firstRow = counts[0];
+  if (!firstRow) throw new Error('Internal count allocation failed.');
+  firstRow[0] = 1n;
 
-  for (let remainingLength = 1; remainingLength <= length; remainingLength += 1) {
-    const row = logCounts[remainingLength];
-    const previous = logCounts[remainingLength - 1];
-    if (!row || !previous) throw new Error('Internal DP allocation failed.');
+  for (let remaining = 1; remaining <= length; remaining += 1) {
+    const previous = counts[remaining - 1];
+    if (!previous) throw new Error('Internal count allocation failed.');
+    const row = Array<bigint>(maskCount).fill(0n);
     for (let mask = 0; mask < maskCount; mask += 1) {
-      let total = -Infinity;
-      for (const entry of pool) {
-        const nextMask = mask & ~entry.mask;
-        const count = previous[nextMask] ?? -Infinity;
-        total = logAdd(total, count);
-      }
+      let total = 0n;
+      for (const entry of pool) total += previous[mask & ~entry.mask] ?? 0n;
       row[mask] = total;
     }
+    counts.push(row);
   }
 
-  const finalRow = logCounts[length];
-  const totalLogCount = finalRow?.[requiredMask] ?? -Infinity;
-  if (!Number.isFinite(totalLogCount) || totalLogCount === -Infinity) {
+  const total = counts[length]?.[requiredMask] ?? 0n;
+  if (total === 0n) {
     throw new GeneratorConfigurationError(
       'The selected constraints produce no possible passwords at this length.',
     );
   }
 
-  const selected: string[] = [];
+  let index = secureRandomBigInt(total);
   let remainingMask = requiredMask;
+  const selected: string[] = [];
 
-  for (let remainingLength = length; remainingLength > 0; remainingLength -= 1) {
-    const previous = logCounts[remainingLength - 1];
-    if (!previous) throw new Error('Internal DP allocation failed.');
-
-    const weights: number[] = [];
-    let maxWeight = -Infinity;
+  for (let remaining = length; remaining > 0; remaining -= 1) {
+    const previous = counts[remaining - 1];
+    if (!previous) throw new Error('Internal count allocation failed.');
+    let chosen: PoolEntry | undefined;
     for (const entry of pool) {
-      const weightLog = previous[remainingMask & ~entry.mask] ?? -Infinity;
-      weights.push(weightLog);
-      if (weightLog > maxWeight) maxWeight = weightLog;
-    }
-
-    if (!Number.isFinite(maxWeight)) {
-      throw new GeneratorConfigurationError(
-        'The selected constraints cannot be satisfied with the current character pool.',
-      );
-    }
-
-    const normalized = weights.map((weight) =>
-      weight === -Infinity ? 0 : Math.exp(weight - maxWeight),
-    );
-    const totalWeight = normalized.reduce((sum, weight) => sum + weight, 0);
-    let choice = secureRandomUnit() * totalWeight;
-    let chosenIndex = normalized.length - 1;
-
-    for (let index = 0; index < normalized.length; index += 1) {
-      choice -= normalized[index] ?? 0;
-      if (choice < 0) {
-        chosenIndex = index;
+      const block = previous[remainingMask & ~entry.mask] ?? 0n;
+      if (index < block) {
+        chosen = entry;
         break;
       }
+      index -= block;
     }
-
-    const chosen = pool[chosenIndex];
     if (!chosen) throw new Error('Internal sampling failure.');
     selected.push(chosen.character);
     remainingMask &= ~chosen.mask;
@@ -376,7 +368,7 @@ export function generatePassword(config: PasswordGeneratorConfig): PasswordGener
     );
   }
 
-  const entropyBits = totalLogCount / Math.LN2;
+  const entropyBits = log2BigInt(total);
   return {
     value: selected.join(''),
     entropyBits,

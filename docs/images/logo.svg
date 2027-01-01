@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Walid PassAnalyzer">
+  <style>
+    .ink { stroke: #121726; }
+    .accent { stroke: #2f63e6; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #eef1f8; }
+      .accent { stroke: #6c9bff; }
+    }
+  </style>
+  <g fill="none" stroke-width="4.6" stroke-linecap="round">
+    <path class="ink" d="M16 16V3.8M16 16L26.57 22.1M16 16V28.2M16 16L5.43 22.1M16 16L5.43 9.9"/>
+    <path class="accent" d="M21.37 12.9L27.26 9.5"/>
+  </g>
+</svg>

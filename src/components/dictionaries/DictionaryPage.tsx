@@ -98,6 +98,7 @@ export default function DictionaryPage() {
   return (
     <div className="page page--dictionaries">
       <PageHeader
+        icon="dictionary"
         title="Custom dictionaries"
         description="Add words that matter to you or your organization, such as product names or team terms, so the analyzer treats them as easy to guess."
       />

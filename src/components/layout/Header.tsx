@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { REPOSITORY_URL } from '../../constants';
 import { hashForRoute } from '../../hooks/useRoute';
+import { toolForRoute } from '../../lib/tool';
 import type { Route, Theme } from '../../types';
 import { Icon, type IconName } from '../Icon';
 import { BrandMark } from './BrandMark';
@@ -15,6 +16,7 @@ interface HeaderProps {
 interface NavEntry {
   route: Route;
   label: string;
+  short?: string;
   hint: string;
   icon: IconName;
 }
@@ -32,8 +34,20 @@ const TOOL_LINKS: NavEntry[] = [
 ];
 
 const INFO_LINKS: NavEntry[] = [
-  { route: 'learn', label: 'Learn', hint: 'How to choose passwords', icon: 'learn' },
-  { route: 'privacy', label: 'Privacy', hint: 'What leaves your browser', icon: 'shield' },
+  {
+    route: 'learn',
+    label: 'Password guide',
+    short: 'Guide',
+    hint: 'How to choose passwords',
+    icon: 'learn',
+  },
+  {
+    route: 'privacy',
+    label: 'Privacy',
+    short: 'Privacy',
+    hint: 'What leaves your browser',
+    icon: 'shield',
+  },
 ];
 
 export function Header({ route, theme, onToggleTheme }: HeaderProps) {
@@ -74,32 +88,41 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
     <header className="topbar">
       <div className="topbar__inner">
         <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
-          <BrandMark size={22} />
-          <span className="brand__name">Walid PassAnalyzer</span>
+          <BrandMark size={26} />
+          <span className="brand__name">
+            Pass<span>Analyzer</span>
+          </span>
         </a>
 
         <nav className="topnav" aria-label="Primary">
-          {TOOL_LINKS.map((item) => (
-            <a
-              key={item.route}
-              href={hashForRoute(item.route)}
-              className="topnav__link"
-              aria-current={route === item.route ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-          <span className="topnav__divider" aria-hidden="true" />
-          {INFO_LINKS.map((item) => (
-            <a
-              key={item.route}
-              href={hashForRoute(item.route)}
-              className="topnav__link topnav__link--quiet"
-              aria-current={route === item.route ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          <ul className="tabs">
+            {TOOL_LINKS.map((item) => (
+              <li key={item.route}>
+                <a
+                  href={hashForRoute(item.route)}
+                  className="tab"
+                  data-tool={toolForRoute(item.route)}
+                  aria-current={route === item.route ? 'page' : undefined}
+                >
+                  <Icon name={item.icon} size={16} className="tab__icon" />
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul className="topnav__links">
+            {INFO_LINKS.map((item) => (
+              <li key={item.route}>
+                <a
+                  href={hashForRoute(item.route)}
+                  className="text-link"
+                  aria-current={route === item.route ? 'page' : undefined}
+                >
+                  {item.short}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <div className="topbar__actions">
@@ -139,7 +162,9 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
                   aria-current={route === item.route ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <Icon name={item.icon} size={17} className="mobile-nav__icon" />
+                  <span className="mobile-nav__icon" data-tool={toolForRoute(item.route)}>
+                    <Icon name={item.icon} size={17} />
+                  </span>
                   <span className="mobile-nav__title">{item.label}</span>
                   <span className="mobile-nav__hint">{item.hint}</span>
                 </a>

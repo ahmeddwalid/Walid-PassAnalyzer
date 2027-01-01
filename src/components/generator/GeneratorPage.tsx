@@ -37,44 +37,46 @@ export default function GeneratorPage() {
   return (
     <div className="page page--generator">
       <PageHeader
+        icon="generate"
         title="Generate a password"
-        description="Random passwords and passphrases from your browser's secure random source. Nothing is stored or sent."
+        description="Random passwords and passphrases from your browser's cryptographic random source. Nothing is stored or sent."
+        actions={
+          <div className="tabs" role="tablist" aria-label="Generator type">
+            <button
+              ref={(element) => {
+                tabRefs.current[0] = element;
+              }}
+              type="button"
+              role="tab"
+              id="tab-password"
+              aria-selected={mode === 'password'}
+              aria-controls="panel-password"
+              tabIndex={mode === 'password' ? 0 : -1}
+              onClick={() => setMode('password')}
+              onKeyDown={onKeyDown}
+              className="tabs__tab"
+            >
+              Random password
+            </button>
+            <button
+              ref={(element) => {
+                tabRefs.current[1] = element;
+              }}
+              type="button"
+              role="tab"
+              id="tab-passphrase"
+              aria-selected={mode === 'passphrase'}
+              aria-controls="panel-passphrase"
+              tabIndex={mode === 'passphrase' ? 0 : -1}
+              onClick={() => setMode('passphrase')}
+              onKeyDown={onKeyDown}
+              className="tabs__tab"
+            >
+              Passphrase
+            </button>
+          </div>
+        }
       />
-
-      <div className="tabs" role="tablist" aria-label="Generator type">
-        <button
-          ref={(element) => {
-            tabRefs.current[0] = element;
-          }}
-          type="button"
-          role="tab"
-          id="tab-password"
-          aria-selected={mode === 'password'}
-          aria-controls="panel-password"
-          tabIndex={mode === 'password' ? 0 : -1}
-          onClick={() => setMode('password')}
-          onKeyDown={onKeyDown}
-          className="tabs__tab"
-        >
-          Random password
-        </button>
-        <button
-          ref={(element) => {
-            tabRefs.current[1] = element;
-          }}
-          type="button"
-          role="tab"
-          id="tab-passphrase"
-          aria-selected={mode === 'passphrase'}
-          aria-controls="panel-passphrase"
-          tabIndex={mode === 'passphrase' ? 0 : -1}
-          onClick={() => setMode('passphrase')}
-          onKeyDown={onKeyDown}
-          className="tabs__tab"
-        >
-          Passphrase
-        </button>
-      </div>
 
       <div
         role="tabpanel"

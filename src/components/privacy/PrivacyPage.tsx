@@ -5,6 +5,7 @@ export default function PrivacyPage() {
   return (
     <div className="page page--privacy">
       <PageHeader
+        icon="shield"
         title="Privacy"
         description="What runs on your device, what can leave it, and what a browser cannot promise. This describes how the code actually behaves."
       />
