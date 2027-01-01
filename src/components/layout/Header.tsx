@@ -89,7 +89,9 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
       <div className="topbar__inner">
         <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
           <BrandMark size={30} />
-          <span className="brand__name">PassAnalyzer</span>
+          <span className="brand__name">
+            Pass<span>Analyzer</span>
+          </span>
         </a>
 
         <nav className="topnav" aria-label="Primary">

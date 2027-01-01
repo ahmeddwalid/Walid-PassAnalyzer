@@ -1,3 +1,5 @@
+<img src="docs/images/logo.svg" alt="PassAnalyzer logo" width="72" />
+
 # Walid PassAnalyzer
 
 A local-first password instrument. It measures guessability, explains the patterns behind the estimate, generates auditable randomness, compares candidates without exposing them, and checks breach exposure only when you explicitly ask.
@@ -6,7 +8,7 @@ The application is a static React/TypeScript site. There is no backend, account 
 
 **Live deployment:** [`https://passanalyzer.ahmeddwalid.me/`](https://passanalyzer.ahmeddwalid.me/)
 
-**Design:** a simple top bar with the four tools as tabs, and a color for each tool (blue for Analyze, green for Generate, amber for Compare, pink for Dictionaries) that carries through the buttons, highlights and page tint, so you always know where you are. The analyzer shows strength as you type, marks which characters belong to a recognizable pattern, and draws each crack-time scenario on a log scale so the gap between online and offline attacks is visible at a glance. Generated passwords color digits and symbols so they are easier to read back. Everything is plain CSS with semantic tokens for a deep navy dark theme and a cool light theme. Type is `Onest Variable` for the interface and `IBM Plex Mono` for generated values; there is no component framework.
+**Design:** a simple top bar with the four tools as tabs, and a color for each tool (blue for Analyze, green for Generate, amber for Compare, pink for Dictionaries) that carries through the buttons, highlights and page tint, so you always know where you are. The logo is a P whose bowl is a strength dial in those four colors. The analyzer shows strength as you type, marks which characters belong to a recognizable pattern, and draws each crack-time scenario on a log scale so the gap between online and offline attacks is visible at a glance. Generated passwords color digits and symbols so they are easier to read back. Everything is plain CSS with semantic tokens for a deep navy dark theme and a cool light theme. Type is `Onest Variable` for the interface and `IBM Plex Mono` for generated values; there is no component framework.
 
 ![Walid PassAnalyzer interface](docs/images/InterfaceScreenshot.png)
 

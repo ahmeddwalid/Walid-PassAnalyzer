@@ -109,8 +109,12 @@
   --p-date: #3ea356;
   --p-none: #c8cfdd;
 
-  --mark-bg: #121726;
+  --mark-bg: #1c2440;
   --mark-ink: #ffffff;
+  --c-analyze-mark: #6c9bff;
+  --c-generate-mark: #34d9a5;
+  --c-compare-mark: #ffb23e;
+  --c-dictionaries-mark: #ff6fa8;
 
   --shadow-sm: 0 1px 2px rgba(18, 23, 38, 0.06);
   --shadow-md: 0 1px 2px rgba(18, 23, 38, 0.05), 0 6px 20px rgba(18, 23, 38, 0.06);
@@ -199,6 +203,10 @@
 
   --mark-bg: #1c2440;
   --mark-ink: #ffffff;
+  --c-analyze-mark: #6c9bff;
+  --c-generate-mark: #34d9a5;
+  --c-compare-mark: #ffb23e;
+  --c-dictionaries-mark: #ff6fa8;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
