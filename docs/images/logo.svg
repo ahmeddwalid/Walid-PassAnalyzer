@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="Walid PassAnalyzer">
-  <rect x="1" y="1" width="34" height="34" rx="10" fill="#1C2440"/>
-  <g fill="none" stroke-width="4.4">
-    <path d="M11.5 8H16.5A6.9 6.9 0 0 1 16.5 21.8H11.5" pathLength="100" stroke="#6C9BFF" stroke-dasharray="20.5 79.5" stroke-dashoffset="-0"/>
-    <path d="M11.5 8H16.5A6.9 6.9 0 0 1 16.5 21.8H11.5" pathLength="100" stroke="#34D9A5" stroke-dasharray="20.5 79.5" stroke-dashoffset="-26.5"/>
-    <path d="M11.5 8H16.5A6.9 6.9 0 0 1 16.5 21.8H11.5" pathLength="100" stroke="#FFB23E" stroke-dasharray="20.5 79.5" stroke-dashoffset="-53"/>
-    <path d="M11.5 8H16.5A6.9 6.9 0 0 1 16.5 21.8H11.5" pathLength="100" stroke="#FF6FA8" stroke-dasharray="20.5 79.5" stroke-dashoffset="-79.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Walid PassAnalyzer">
+  <style>
+    .ink { stroke: #121726; }
+    .accent { stroke: #2f63e6; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #eef1f8; }
+      .accent { stroke: #6c9bff; }
+    }
+  </style>
+  <g fill="none" stroke-width="4.6" stroke-linecap="round">
+    <path class="ink" d="M16 16V3.8M16 16L26.57 22.1M16 16V28.2M16 16L5.43 22.1M16 16L5.43 9.9"/>
+    <path class="accent" d="M21.37 12.9L27.26 9.5"/>
   </g>
-  <path d="M11.5 8V28" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
 </svg>

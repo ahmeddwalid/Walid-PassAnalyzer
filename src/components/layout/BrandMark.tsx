@@ -3,19 +3,17 @@ interface BrandMarkProps {
 }
 
 /**
- * A "P" whose bowl is a strength dial, split into the four tool colours.
- * The bowl is one path drawn four times, each copy dashed to show one
- * segment, so the cuts between colours stay square to the curve.
+ * The asterisk that masks a password, with one arm broken off. The loose
+ * arm is the one weak spot the analyzer finds.
  */
-const BOWL = 'M11.5 8H16.5A6.9 6.9 0 0 1 16.5 21.8H11.5';
-const COLOURS = [
-  'var(--c-analyze-mark)',
-  'var(--c-generate-mark)',
-  'var(--c-compare-mark)',
-  'var(--c-dictionaries-mark)',
+const ARMS = [
+  'M16 16V3.8',
+  'M16 16L26.57 22.1',
+  'M16 16V28.2',
+  'M16 16L5.43 22.1',
+  'M16 16L5.43 9.9',
 ];
-const GAP = 6;
-const SEGMENT = (100 - GAP * (COLOURS.length - 1)) / COLOURS.length;
+const LOOSE_ARM = 'M21.37 12.9L27.26 9.5';
 
 export function BrandMark({ size = 28 }: BrandMarkProps) {
   return (
@@ -23,30 +21,17 @@ export function BrandMark({ size = 28 }: BrandMarkProps) {
       className="brand-mark"
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 32 32"
       aria-hidden="true"
       focusable="false"
+      fill="none"
+      strokeWidth="4.6"
+      strokeLinecap="round"
     >
-      <rect x="1" y="1" width="34" height="34" rx="10" fill="var(--mark-bg)" />
-      <g fill="none" strokeWidth="4.4">
-        {COLOURS.map((colour, index) => (
-          <path
-            key={colour}
-            d={BOWL}
-            pathLength={100}
-            stroke={colour}
-            strokeDasharray={`${SEGMENT} ${100 - SEGMENT}`}
-            strokeDashoffset={-index * (SEGMENT + GAP)}
-          />
-        ))}
-      </g>
-      <path
-        d="M11.5 8V28"
-        fill="none"
-        stroke="var(--mark-ink)"
-        strokeWidth="4.4"
-        strokeLinecap="round"
-      />
+      {ARMS.map((d) => (
+        <path key={d} d={d} stroke="var(--ink)" />
+      ))}
+      <path d={LOOSE_ARM} stroke="var(--brand-accent)" />
     </svg>
   );
 }
