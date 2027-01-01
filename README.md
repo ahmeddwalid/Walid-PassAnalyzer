@@ -6,19 +6,23 @@ The application is a static React/TypeScript site. There is no backend, account 
 
 **Live deployment:** [`https://passanalyzer.ahmeddwalid.me/`](https://passanalyzer.ahmeddwalid.me/)
 
-**Design direction:** Cobalt & Mineral Slate. A calm, dark-first desktop-utility aesthetic built around mineral slate surfaces, cobalt blue primary actions, semantic risk accents, `Onest Variable` typography, and `IBM Plex Mono` for timings and cryptographic readouts. The visual system is original to this project and implemented with semantic CSS tokens in light and dark themes rather than a component framework.
+**Design:** a quiet, neutral interface that keeps color for meaning. Surfaces are warm greys in the light theme and graphite in the dark theme, strength levels carry the only strong colors, and primary actions use the ink color rather than a brand hue. Type is `Onest Variable` for the interface and `IBM Plex Mono` for generated values. Everything is plain CSS with semantic tokens for both themes; there is no component framework.
 
 ![Walid PassAnalyzer interface](docs/images/InterfaceScreenshot.png)
 
 ## Screenshots
 
-- **Detailed breakdown & crack time estimates**
+- **Detailed analysis, with patterns and crack time assumptions**
 
   ![Detailed password analysis view](docs/images/DetailedAnalysisScreenshot.png)
 
-- **Cryptographic password generator**
+- **Password generator**
 
-  ![Cryptographic password generator view](docs/images/GeneratorScreenshot.png)
+  ![Password generator view](docs/images/GeneratorScreenshot.png)
+
+- **Comparing four candidates**
+
+  ![Password comparison view](docs/images/ComparisonScreenshot.png)
 
 - **Light theme (`Good` assessment)**
 
@@ -112,13 +116,13 @@ src/
   App.tsx                     route shell, theme, providers
   main.tsx                    React entry and global styles
   components/
-    layout/                   header, footer, page intro, brand
+    layout/                   header, footer, page header, brand
     analyzer/                 input, assessment, attacks, patterns, breach, export
     generator/                password/passphrase controls and output
     comparison/               candidates and ranking
     dictionaries/             import and session management
     learn/ privacy/           editorial content
-    ui/                       copy, callout, score scale, icons
+    ui/                       copy button, callout
   contexts/
     DictionaryContext.tsx     in-memory dictionary state
   hooks/                      hash routing, debounced versioned values
@@ -190,7 +194,7 @@ These are the commands that were actually executed during the redesign:
 
 - `npm run typecheck` (passes)
 - `npm run lint` (passes)
-- `npm test` (60 tests across 10 files pass)
+- `npm test` (66 tests across 11 files pass)
 - `npm run build` (passes; `scripts/verify-build.mjs` checks the CSP hash of the inline theme initializer and the hashed module entry)
 - `npx playwright test` (27 tests pass across desktop and mobile Chromium; one desktop skip for the mobile-only navigation case)
 - axe WCAG 2.2 scans in both light and dark themes (no violations on the six primary routes)
