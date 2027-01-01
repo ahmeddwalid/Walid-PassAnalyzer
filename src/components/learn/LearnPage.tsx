@@ -1,24 +1,19 @@
 import type { ReactNode } from 'react';
-import { PageIntro } from '../layout/PageIntro';
-import { Icon } from '../Icon';
+import { PageHeader } from '../layout/PageHeader';
 import { Callout } from '../ui/Callout';
 
 interface SectionProps {
   id: string;
-  number: string;
   title: string;
   children: ReactNode;
 }
 
-function Section({ id, number, title, children }: SectionProps) {
+function Section({ id, title, children }: SectionProps) {
   return (
-    <section id={id} className="learn-section" aria-labelledby={`${id}-title`}>
-      <div className="learn-section__heading">
-        <span className="section-number">{number}</span>
-        <h2 id={`${id}-title`} tabIndex={-1}>
-          {title}
-        </h2>
-      </div>
+    <section id={id} className="prose-section" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} tabIndex={-1}>
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -37,31 +32,16 @@ const CONTENTS = [
 export default function LearnPage() {
   return (
     <div className="page page--learn">
-      <PageIntro
-        number="05"
-        label="Field guide"
-        title={
-          <>
-            The parts that
-            <br />
-            <span className="display-title__accent">actually matter.</span>
-          </>
-        }
-        lede="A concise field guide to the decisions around a password: uniqueness, randomness, breach exposure, and the account controls that survive a mistake. Written to match current NIST and OWASP guidance, without pretending the model is an audit."
-        meta={
-          <>
-            <span className="hero-meta-item">NIST SP 800-63B aligned</span>
-            <span className="hero-meta-item">OWASP-informed</span>
-            <span className="hero-meta-item">no arbitrary rotation advice</span>
-          </>
-        }
+      <PageHeader
+        title="Password guide"
+        description="What actually makes an account harder to break into, in line with current NIST and OWASP guidance."
       />
 
-      <div className="learn-layout">
-        <nav className="toc" aria-label="Field guide contents">
-          <p className="eyebrow">Contents</p>
+      <div className="article-layout">
+        <nav className="toc" aria-label="Guide contents">
+          <p className="toc__title">On this page</p>
           <ol>
-            {CONTENTS.map((item, index) => (
+            {CONTENTS.map((item) => (
               <li key={item.id}>
                 <a
                   href="#/learn"
@@ -77,24 +57,20 @@ export default function LearnPage() {
                     target?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
                   }}
                 >
-                  <span>{String(index + 1).padStart(2, '0')}</span>
                   {item.label}
                 </a>
               </li>
             ))}
           </ol>
-          <a className="text-link" href="#/privacy">
-            Privacy and data handling <Icon name="arrowRight" size={14} />
-          </a>
         </nav>
 
-        <article className="learn-article">
-          <Section id="length" number="01" title="Length, uniqueness, and composition">
+        <article className="prose">
+          <Section id="length" title="Length, uniqueness, and composition">
             <p>
               Length matters because it increases the number of candidates an attacker must
               consider. It matters only when the extra characters are unpredictable. A 20-character
-              value built from a name, a year, and an exclamation mark is not twenty characters of
-              security; it is a short, recognizable pattern with decoration.
+              value built from a name, a year, and an exclamation mark is still a short,
+              recognizable pattern.
             </p>
             <p>
               Character-class rules are a weak proxy for unpredictability. Requiring an uppercase
@@ -104,7 +80,7 @@ export default function LearnPage() {
               a randomly chosen passphrase when you need a new secret; do not rely on a formula that
               a person invented to satisfy a form.
             </p>
-            <Callout tone="neutral" icon="info" title="The practical translation">
+            <Callout tone="neutral" icon="info" title="In short">
               Prefer a long random value or a six-word random passphrase. Use a unique value per
               account. If a service forces composition rules, satisfy them with a generated
               candidate rather than a human pattern.
@@ -122,15 +98,15 @@ export default function LearnPage() {
             </details>
           </Section>
 
-          <Section id="random" number="02" title="Random passwords and passphrases">
+          <Section id="random" title="Random passwords and passphrases">
             <p>
               A random password is drawn from a character pool. A passphrase is drawn from a word
               list. Both can be strong if the selection is genuinely random and the space is large
               enough. The difference is mostly memory and typing.
             </p>
-            <div className="compare-columns">
+            <div className="prose-columns">
               <div>
-                <p className="eyebrow">Random password</p>
+                <h3>Random password</h3>
                 <p>
                   Compact, easy to paste, and well suited to a password manager. Twenty characters
                   from a 90-character pool is roughly 129 bits of search-space entropy. Most of the
@@ -138,7 +114,7 @@ export default function LearnPage() {
                 </p>
               </div>
               <div>
-                <p className="eyebrow">Random passphrase</p>
+                <h3>Random passphrase</h3>
                 <p>
                   Six EFF Large words give about 77.5 bits from the words alone. That is easier to
                   remember and type on a device without a manager. Capitalization rules and a
@@ -146,7 +122,7 @@ export default function LearnPage() {
                 </p>
               </div>
             </div>
-            <Callout tone="accent" icon="key" title="Entropy is not the whole story">
+            <Callout tone="neutral" icon="info" title="Entropy is not the whole story">
               Generation entropy describes a uniform draw from a defined space. Human-chosen
               passwords are not uniform; that is why the analyzer uses a pattern-aware model rather
               than a character-class formula. Neither number knows whether a value is reused or
@@ -154,7 +130,7 @@ export default function LearnPage() {
             </Callout>
           </Section>
 
-          <Section id="reuse" number="03" title="Reuse and password managers">
+          <Section id="reuse" title="Reuse and password managers">
             <p>
               Reuse turns one breach into many. An attacker does not need to guess your password if
               they can take a working pair from one compromised service and try it elsewhere. This
@@ -162,11 +138,10 @@ export default function LearnPage() {
               strength score.
             </p>
             <p>
-              A password manager resolves the practical tension: it can generate a unique, random
-              value per account and recall it without human memory. The manager becomes a high-value
-              target, so protect it with a strong master passphrase, MFA where available, and a
-              trusted device. A browser's built-in manager is generally better than reuse, though
-              threat models differ.
+              A password manager solves this: it generates a unique, random value for each account
+              and remembers it for you. The manager becomes a high-value target, so protect it with
+              a strong master passphrase, MFA where available, and a trusted device. A browser's
+              built-in manager is generally better than reuse, though threat models differ.
             </p>
             <details className="disclosure">
               <summary>What if I cannot use a manager?</summary>
@@ -181,7 +156,7 @@ export default function LearnPage() {
             </details>
           </Section>
 
-          <Section id="breach" number="04" title="Breach exposure">
+          <Section id="breach" title="Breach exposure">
             <p>
               A long, random password can still be unsafe if it already appears in a breach corpus.
               Attackers do not start from zero; they try known values first. This is why
@@ -201,7 +176,7 @@ export default function LearnPage() {
             </Callout>
           </Section>
 
-          <Section id="mfa" number="05" title="MFA and passkeys">
+          <Section id="mfa" title="MFA and passkeys">
             <p>
               Multi-factor authentication changes the consequence of a stolen password. A second
               factor can be a security key, a platform authenticator, a one-time code, or a push
@@ -222,12 +197,12 @@ export default function LearnPage() {
             </p>
           </Section>
 
-          <Section id="meters" number="06" title="What meters cannot see">
+          <Section id="meters" title="What meters cannot see">
             <p>
               A password-strength meter sees one candidate at a time. It cannot see whether you
               reused it, whether it is in a breach corpus, whether the service stores it correctly,
-              or whether an attacker already knows it. A high score is not an audit; a low score is
-              useful evidence, not a moral judgment.
+              or whether an attacker already knows it. A high score is not an audit, and a low score
+              is a useful warning.
             </p>
             <p>
               Percentages are especially easy to misread. A meter that maps a 0-4 model score to
@@ -247,7 +222,7 @@ export default function LearnPage() {
             </details>
           </Section>
 
-          <Section id="policy" number="07" title="Verifier policies and this analyzer">
+          <Section id="policy" title="Verifier policies and this analyzer">
             <p>
               A verifier is the service accepting your password. It may enforce a minimum length, a
               maximum length, composition rules, Unicode restrictions, or a blocklist. Those
@@ -262,7 +237,7 @@ export default function LearnPage() {
               evidence of compromise, when a service requires it, or when you are replacing a weak
               or reused value. Do not wait for a calendar reminder to invent a new pattern.
             </p>
-            <Callout tone="neutral" icon="learn" title="A useful division of labor">
+            <Callout tone="neutral" icon="info" title="In short">
               Use the verifier's rules to know what the service will accept. Use a generator plus a
               manager to produce and store something unpredictable. Use breach screening, MFA, and
               passkeys to reduce the chance that a single failure becomes a complete account
@@ -270,9 +245,8 @@ export default function LearnPage() {
             </Callout>
           </Section>
 
-          <section className="references" aria-labelledby="references-title">
-            <p className="eyebrow">References</p>
-            <h2 id="references-title">Primary sources</h2>
+          <section className="prose-section references" aria-labelledby="references-title">
+            <h2 id="references-title">Sources</h2>
             <ul>
               <li>
                 <a

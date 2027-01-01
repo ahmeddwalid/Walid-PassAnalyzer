@@ -16,10 +16,8 @@ const PrivacyPage = lazy(() => import('./components/privacy/PrivacyPage'));
 
 function RouteFallback() {
   return (
-    <div className="page route-fallback" role="status">
-      <p className="eyebrow">Local instrument</p>
-      <p className="route-fallback__title">Preparing this section...</p>
-      <p>Only the code for this route is being loaded.</p>
+    <div className="page" role="status">
+      <p className="empty-note">Loading...</p>
     </div>
   );
 }
@@ -34,7 +32,7 @@ export default function App() {
     document.documentElement.style.colorScheme = theme;
     persistTheme(theme);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#0B111A' : '#F4F6FA';
+    if (meta) meta.content = theme === 'dark' ? '#111113' : '#F7F7F5';
   }, [theme]);
 
   useEffect(() => {

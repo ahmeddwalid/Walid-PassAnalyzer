@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   DEFAULT_PASSWORD_CONFIG,
   PASSWORD_MAX_LENGTH,
@@ -6,7 +6,7 @@ import {
   PASSWORD_PRESETS,
   SYMBOL_POOL,
 } from '../../constants';
-import { formatBits, formatPoolSize } from '../../lib/format';
+import { formatPoolSize } from '../../lib/format';
 import {
   generatePassword,
   GeneratorConfigurationError,
@@ -33,16 +33,16 @@ const CLASS_ROWS: Array<{
   sample: string;
   count: string;
 }> = [
-  { key: 'includeLowercase', label: 'Lowercase', sample: 'a-z', count: '26' },
-  { key: 'includeUppercase', label: 'Uppercase', sample: 'A-Z', count: '26' },
-  { key: 'includeDigits', label: 'Digits', sample: '0-9', count: '10' },
+  { key: 'includeLowercase', label: 'Lowercase', sample: 'a to z', count: '26' },
+  { key: 'includeUppercase', label: 'Uppercase', sample: 'A to Z', count: '26' },
+  { key: 'includeDigits', label: 'Digits', sample: '0 to 9', count: '10' },
   {
     key: 'includeSymbols',
     label: 'Symbols',
     sample: SYMBOL_POOL,
     count: String(SYMBOL_POOL.length),
   },
-  { key: 'includeSpace', label: 'Space', sample: 'space', count: '1' },
+  { key: 'includeSpace', label: 'Space', sample: 'the space character', count: '1' },
 ];
 
 function errorMessage(error: unknown): string {
@@ -51,173 +51,106 @@ function errorMessage(error: unknown): string {
   return 'The password could not be generated. No weaker fallback was used.';
 }
 
+function attempt(config: PasswordGeneratorConfig): {
+  result: PasswordGenerationResult | null;
+  error: string | null;
+} {
+  try {
+    return { result: generatePassword(config), error: null };
+  } catch (caught) {
+    return { result: null, error: errorMessage(caught) };
+  }
+}
+
 export function PasswordGenerator() {
   const [config, setConfig] = useState<PasswordGeneratorConfig>({
     ...DEFAULT_PASSWORD_CONFIG,
   });
   const [preset, setPreset] = useState<PasswordPreset>('recommended');
-  const [result, setResult] = useState<PasswordGenerationResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [dirty, setDirty] = useState(false);
-  const generatedOnce = useRef(false);
+  const [outcome, setOutcome] = useState(() => attempt(DEFAULT_PASSWORD_CONFIG));
+  const { result, error } = outcome;
 
   const validationErrors = useMemo(() => validatePasswordConfig(config), [config]);
+  const valid = validationErrors.length === 0;
 
-  const generateWith = useCallback((nextConfig: PasswordGeneratorConfig) => {
-    try {
-      const next = generatePassword(nextConfig);
-      setResult(next);
-      setError(null);
-      setDirty(false);
-    } catch (caught) {
-      setResult(null);
-      setError(errorMessage(caught));
-    }
-  }, []);
-
-  useEffect(() => {
-    if (generatedOnce.current) return;
-    generatedOnce.current = true;
-    generateWith(DEFAULT_PASSWORD_CONFIG);
-  }, [generateWith]);
+  // Every valid change produces a fresh value, so the output always matches the
+  // settings on screen. An invalid configuration keeps the last value and says why.
+  const applyConfig = (next: PasswordGeneratorConfig, nextPreset: PasswordPreset) => {
+    setConfig(next);
+    setPreset(nextPreset);
+    if (validatePasswordConfig(next).length === 0) setOutcome(attempt(next));
+  };
 
   const updateConfig = (patch: Partial<PasswordGeneratorConfig>) => {
-    setConfig((current) => ({ ...current, ...patch }));
-    setPreset('custom');
-    setDirty(true);
+    applyConfig({ ...config, ...patch }, 'custom');
   };
 
   const applyPreset = (key: PresetKey) => {
-    const next = { ...PASSWORD_PRESETS[key].config };
-    setConfig(next);
-    setPreset(key);
-    generateWith(next);
+    applyConfig({ ...PASSWORD_PRESETS[key].config }, key);
   };
 
-  const handleGenerate = () => {
-    if (validationErrors.length > 0) {
-      setError(validationErrors[0] ?? 'The configuration is not valid.');
-      return;
-    }
-    generateWith(config);
+  const handleRegenerate = () => {
+    if (valid) setOutcome(attempt(config));
   };
 
   return (
-    <div className="generator-layout">
-      <div className="generator-primary">
-        <GeneratorOutput
-          value={result?.value ?? ''}
-          label="Generated password"
-          loading={false}
-          dirty={dirty}
-          error={error}
-          onRegenerate={handleGenerate}
-          meta={
-            result ? (
-              <div className="secret-metrics">
-                <div>
-                  <span>Length</span>
-                  <strong>{Array.from(result.value).length}</strong>
-                </div>
-                <div>
-                  <span>Entropy</span>
-                  <strong>{formatBits(result.entropyBits)}</strong>
-                </div>
-                <div>
-                  <span>Pool</span>
-                  <strong>{formatPoolSize(result.poolSize)}</strong>
-                </div>
-                <div>
-                  <span>Classes</span>
-                  <strong>{result.requiredClasses.length}</strong>
-                </div>
+    <div className="generator">
+      <GeneratorOutput
+        value={result?.value ?? ''}
+        label="Generated password"
+        error={error}
+        canRegenerate={valid}
+        onRegenerate={handleRegenerate}
+      >
+        {result ? (
+          <EntropyReadout
+            bits={result.entropyBits}
+            searchSpaceLog10={result.searchSpaceLog10}
+            poolLabel={`${formatPoolSize(result.poolSize)} possible characters at each position`}
+            facts={[
+              { label: 'Length', value: String(Array.from(result.value).length) },
+              { label: 'Character pool', value: formatPoolSize(result.poolSize) },
+            ]}
+          />
+        ) : null}
+      </GeneratorOutput>
+
+      <section className="settings" aria-labelledby="password-settings-title">
+        <h2 id="password-settings-title" className="settings__title">
+          Settings
+        </h2>
+
+        <div className="settings__grid">
+          <div className="settings__column">
+            <fieldset className="field">
+              <legend className="field__label">Preset</legend>
+              <div className="choice-list" role="group" aria-label="Password presets">
+                {(Object.keys(PASSWORD_PRESETS) as PresetKey[]).map((key) => {
+                  const item = PASSWORD_PRESETS[key];
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="choice"
+                      aria-pressed={preset === key}
+                      onClick={() => applyPreset(key)}
+                    >
+                      <span className="choice__name">{item.name}</span>
+                      <span className="choice__detail">{item.description}</span>
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              <p className="mono-meta">No output generated yet.</p>
-            )
-          }
-          footnote={
-            result ? (
-              <EntropyReadout
-                bits={result.entropyBits}
-                searchSpaceLog10={result.searchSpaceLog10}
-                poolLabel={`${formatPoolSize(result.poolSize)} characters, uniform draw`}
-              />
-            ) : null
-          }
-        />
+            </fieldset>
 
-        <section className="generator-explainer">
-          <p className="eyebrow">Why this is different</p>
-          <h2>Every output is selected uniformly from the valid space.</h2>
-          <p>
-            The generator computes the exact number of strings that satisfy the selected class
-            guarantees, then samples one without modulo bias. If secure browser randomness is
-            unavailable, it fails closed instead of falling back to a weak source.
-          </p>
-          <div className="explainer-facts">
-            <div>
-              <span className="mono-meta">randomness</span>
-              <strong>crypto.getRandomValues</strong>
-            </div>
-            <div>
-              <span className="mono-meta">selection</span>
-              <strong>uniform, rejection-sampled</strong>
-            </div>
-            <div>
-              <span className="mono-meta">constraints</span>
-              <strong>exact, not retry-based</strong>
-            </div>
-          </div>
-          <p className="explainer-note">
-            Clipboard access is controlled by your browser and operating system. Copying does not
-            guarantee that clipboard history or synchronization is cleared.
-          </p>
-        </section>
-      </div>
-
-      <aside className="generator-controls" aria-label="Password generator controls">
-        <div className="panel">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">Configuration</p>
-              <h2 className="panel-title">Shape the search space</h2>
-            </div>
-          </div>
-
-          <div className="preset-grid" role="group" aria-label="Password presets">
-            {(Object.keys(PASSWORD_PRESETS) as PresetKey[]).map((key) => {
-              const item = PASSWORD_PRESETS[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="preset-button"
-                  aria-pressed={preset === key}
-                  onClick={() => applyPreset(key)}
-                >
-                  <span className="preset-button__name">{item.name}</span>
-                  <span className="preset-button__detail">{item.description}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              className="preset-button"
-              aria-pressed={preset === 'custom'}
-              onClick={() => setPreset('custom')}
-            >
-              <span className="preset-button__name">Custom</span>
-              <span className="preset-button__detail">Set every rule yourself</span>
-            </button>
-          </div>
-
-          <div className="control-group">
-            <div className="control-label-row">
-              <label htmlFor="password-length">Length</label>
-              <div className="length-input">
+            <div className="field">
+              <div className="field__row">
+                <label htmlFor="password-length" className="field__label">
+                  Length
+                </label>
                 <input
                   id="password-length"
+                  className="input input--number num"
                   type="number"
                   min={PASSWORD_MIN_LENGTH}
                   max={PASSWORD_MAX_LENGTH}
@@ -229,115 +162,132 @@ export function PasswordGenerator() {
                     });
                   }}
                 />
-                <span>characters</span>
               </div>
-            </div>
-            <input
-              type="range"
-              min={PASSWORD_MIN_LENGTH}
-              max={PASSWORD_MAX_LENGTH}
-              value={config.length}
-              onChange={(event) => updateConfig({ length: Number(event.target.value) })}
-              aria-label="Password length"
-              className="range-input"
-            />
-            <div className="range-ends">
-              <span>{PASSWORD_MIN_LENGTH}</span>
-              <span>{PASSWORD_MAX_LENGTH}</span>
+              <input
+                type="range"
+                min={PASSWORD_MIN_LENGTH}
+                max={PASSWORD_MAX_LENGTH}
+                value={config.length}
+                onChange={(event) => updateConfig({ length: Number(event.target.value) })}
+                aria-label="Password length"
+                className="range"
+              />
+              <div className="range__ends num" aria-hidden="true">
+                <span>{PASSWORD_MIN_LENGTH}</span>
+                <span>{PASSWORD_MAX_LENGTH}</span>
+              </div>
             </div>
           </div>
 
-          <fieldset className="control-group class-fieldset">
-            <legend>Character classes</legend>
-            {CLASS_ROWS.map((row) => (
-              <label key={row.key} className="class-row">
-                <input
-                  type="checkbox"
-                  checked={config[row.key]}
-                  onChange={(event) => updateConfig({ [row.key]: event.target.checked })}
-                />
-                <span className="class-row__label">{row.label}</span>
-                <code className="class-row__sample">{row.sample}</code>
-                <span className="class-row__count">{row.count}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          <details className="disclosure">
-            <summary>Advanced exclusions</summary>
-            <div className="disclosure__body">
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={config.excludeSimilar}
-                  onChange={(event) => updateConfig({ excludeSimilar: event.target.checked })}
-                />
-                <span>Exclude look-alikes: I, l, 1, L, o, 0, O</span>
-              </label>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={config.excludeAmbiguous}
-                  onChange={(event) => updateConfig({ excludeAmbiguous: event.target.checked })}
-                />
-                <span>Exclude bracket and punctuation look-alikes</span>
-              </label>
-              <label className="field-label" htmlFor="extra-characters">
-                Add characters to the pool
-              </label>
-              <input
-                id="extra-characters"
-                className="text-input"
-                type="text"
-                maxLength={128}
-                value={config.customCharacters}
-                onChange={(event) => updateConfig({ customCharacters: event.target.value })}
-                placeholder="For example: ~`|"
-              />
-              <p className="field-hint">
-                Added characters expand the pool but are not forced to appear. Spaces are preserved
-                if you include one.
-              </p>
-              <label className="field-label" htmlFor="excluded-characters">
-                Exclude specific characters
-              </label>
-              <input
-                id="excluded-characters"
-                className="text-input"
-                type="text"
-                maxLength={128}
-                value={config.excludeCharacters}
-                onChange={(event) => updateConfig({ excludeCharacters: event.target.value })}
-                placeholder="Characters that must never appear"
-              />
-            </div>
-          </details>
-
-          {validationErrors.length > 0 ? (
-            <Callout tone="warning" icon="alert" title="This configuration cannot be generated">
-              <ul className="compact-list">
-                {validationErrors.map((validationError) => (
-                  <li key={validationError}>{validationError}</li>
+          <div className="settings__column">
+            <fieldset className="field">
+              <legend className="field__label">Characters</legend>
+              <div className="check-list">
+                {CLASS_ROWS.map((row) => (
+                  <label key={row.key} className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={config[row.key]}
+                      onChange={(event) => updateConfig({ [row.key]: event.target.checked })}
+                    />
+                    <span className="checkbox__text">
+                      {row.label}
+                      <span className="checkbox__hint">{row.sample}</span>
+                    </span>
+                  </label>
                 ))}
-              </ul>
-            </Callout>
-          ) : (
-            <p className="generator-readiness">
-              <span className="status-dot" aria-hidden="true" />
-              Configuration is valid. Output will satisfy every selected class.
-            </p>
-          )}
+              </div>
+            </fieldset>
 
-          <button
-            type="button"
-            className="button button--primary button--wide"
-            onClick={handleGenerate}
-            disabled={validationErrors.length > 0}
-          >
-            Generate password
-          </button>
+            <details className="disclosure">
+              <summary>More options</summary>
+              <div className="disclosure__body">
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={config.excludeSimilar}
+                    onChange={(event) => updateConfig({ excludeSimilar: event.target.checked })}
+                  />
+                  <span className="checkbox__text">
+                    Leave out look-alikes
+                    <span className="checkbox__hint">I l 1 L o 0 O</span>
+                  </span>
+                </label>
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={config.excludeAmbiguous}
+                    onChange={(event) => updateConfig({ excludeAmbiguous: event.target.checked })}
+                  />
+                  <span className="checkbox__text">
+                    Leave out brackets and quotes
+                    <span className="checkbox__hint">Easier to type on phones</span>
+                  </span>
+                </label>
+                <div className="field">
+                  <label className="field__label" htmlFor="extra-characters">
+                    Also allow
+                  </label>
+                  <input
+                    id="extra-characters"
+                    className="input"
+                    type="text"
+                    maxLength={128}
+                    value={config.customCharacters}
+                    onChange={(event) => updateConfig({ customCharacters: event.target.value })}
+                    placeholder="For example ~`|"
+                  />
+                  <p className="field__hint">Added to the pool, but not required to appear.</p>
+                </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="excluded-characters">
+                    Never use
+                  </label>
+                  <input
+                    id="excluded-characters"
+                    className="input"
+                    type="text"
+                    maxLength={128}
+                    value={config.excludeCharacters}
+                    onChange={(event) => updateConfig({ excludeCharacters: event.target.value })}
+                    placeholder="Characters a site rejects"
+                  />
+                </div>
+              </div>
+            </details>
+          </div>
         </div>
-      </aside>
+
+        {!valid ? (
+          <Callout tone="warning" icon="alert" title="These settings cannot produce a password">
+            <ul className="plain-list">
+              {validationErrors.map((validationError) => (
+                <li key={validationError}>{validationError}</li>
+              ))}
+            </ul>
+          </Callout>
+        ) : null}
+      </section>
+
+      <details className="disclosure disclosure--section">
+        <summary>How passwords are generated</summary>
+        <div className="disclosure__body">
+          <p>
+            Each password comes from <code>crypto.getRandomValues</code>, the browser's
+            cryptographic random source. The generator counts every string that meets your settings
+            and picks one of them uniformly, so there is no modulo bias and no retry-until-it-fits
+            loop.
+          </p>
+          <p>
+            If secure randomness is not available, generation stops with an error instead of falling
+            back to <code>Math.random</code>.
+          </p>
+          <p>
+            Copying uses your system clipboard. Clipboard history and sync are controlled by your
+            device, not by this page.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }

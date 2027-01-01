@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import {
   MAX_CUSTOM_DICTIONARIES,
   MAX_DICTIONARY_FILE_BYTES,
-  MAX_DICTIONARY_WORD_LENGTH,
   MAX_DICTIONARY_WORDS,
 } from '../../constants';
 import { useDictionaries } from '../../contexts/DictionaryContext';
@@ -10,7 +9,7 @@ import { formatDateTime, formatNumber } from '../../lib/format';
 import { DictionaryImportError } from '../../services/dictionaries';
 import { WORD_LISTS } from '../../services/crypto';
 import { Icon } from '../Icon';
-import { PageIntro } from '../layout/PageIntro';
+import { PageHeader } from '../layout/PageHeader';
 import { Callout } from '../ui/Callout';
 
 type Message = { tone: 'success' | 'error'; text: string } | null;
@@ -38,7 +37,7 @@ export default function DictionaryPage() {
           : '';
       setMessage({
         tone: 'success',
-        text: `"${imported.dictionary.name}" imported with ${formatNumber(imported.stats.uniqueWords)} unique words.${duplicateText}`,
+        text: `Added "${imported.dictionary.name}" with ${formatNumber(imported.stats.uniqueWords)} unique words.${duplicateText}`,
       });
     } catch (error) {
       setMessage({
@@ -60,7 +59,7 @@ export default function DictionaryPage() {
       const imported = addFromText(pasteText, pasteName || 'Pasted list');
       setMessage({
         tone: 'success',
-        text: `"${imported.dictionary.name}" imported with ${formatNumber(imported.stats.uniqueWords)} unique words.`,
+        text: `Added "${imported.dictionary.name}" with ${formatNumber(imported.stats.uniqueWords)} unique words.`,
       });
       setPasteText('');
       setPasteName('');
@@ -82,7 +81,7 @@ export default function DictionaryPage() {
     }
     remove(id);
     setConfirmRemove(null);
-    setMessage({ tone: 'success', text: 'Dictionary removed from this session.' });
+    setMessage({ tone: 'success', text: 'List removed.' });
   };
 
   const handleClearAll = () => {
@@ -93,58 +92,30 @@ export default function DictionaryPage() {
     clearAll();
     setConfirmClear(false);
     setConfirmRemove(null);
-    setMessage({ tone: 'success', text: 'All custom dictionaries were cleared.' });
+    setMessage({ tone: 'success', text: 'All lists removed.' });
   };
 
   return (
     <div className="page page--dictionaries">
-      <PageIntro
-        number="04"
-        label="Dictionaries"
-        title={
-          <>
-            Make the local model
-            <br />
-            <span className="display-title__accent">know your terms.</span>
-          </>
-        }
-        lede="Import organization-specific words so the analyzer can detect them. Imports stay in this tab, are never persisted, and are never included in exported reports."
-        meta={
-          <>
-            <span className="hero-meta-item">
-              <span className="status-dot" aria-hidden="true" /> in-memory only
-            </span>
-            <span className="hero-meta-item">
-              {MAX_DICTIONARY_WORDS.toLocaleString('en-US')} word limit
-            </span>
-            <span className="hero-meta-item">no upload</span>
-          </>
-        }
+      <PageHeader
+        title="Custom dictionaries"
+        description="Add words that matter to you or your organization, such as product names or team terms, so the analyzer treats them as easy to guess."
       />
 
-      <Callout tone="neutral" icon="offline" title="Session-scoped by design">
-        Imported dictionaries are held in memory and disappear when this tab is reloaded. That is
-        deliberate: organization-specific terms can be sensitive. The trade-off is that you must
-        re-import a list after a refresh.
-      </Callout>
-
-      <div className="dictionary-layout">
-        <div className="dictionary-primary">
-          <section className="panel import-panel" aria-labelledby="import-title">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">Import</p>
-                <h2 id="import-title" className="panel-title">
-                  Add a dictionary
-                </h2>
-              </div>
-              <span className="mono-meta">
-                {dictionaries.length} / {MAX_CUSTOM_DICTIONARIES}
+      <div className="two-col">
+        <div className="two-col__main">
+          <section className="block" aria-labelledby="import-title">
+            <div className="block__head">
+              <h2 id="import-title" className="section-title">
+                Add a list
+              </h2>
+              <span className="block__meta num">
+                {dictionaries.length} of {MAX_CUSTOM_DICTIONARIES} used
               </span>
             </div>
 
             <label
-              className={`dropzone${dragging ? ' dropzone--dragging' : ''}`}
+              className={`dropzone${dragging ? ' dropzone--active' : ''}`}
               htmlFor="dictionary-file"
               onDragOver={(event) => {
                 event.preventDefault();
@@ -166,54 +137,61 @@ export default function DictionaryPage() {
                 onChange={(event) => void handleFile(event.target.files?.[0] ?? null)}
                 disabled={busy}
               />
-              <span className="dropzone__icon" aria-hidden="true">
-                <Icon name="upload" size={22} />
-              </span>
+              <Icon name="upload" size={20} className="dropzone__icon" />
               <span className="dropzone__title">
-                {busy ? 'Reading the file...' : 'Drop a file or choose one'}
+                {busy ? 'Reading the file...' : 'Drop a file here, or click to choose one'}
               </span>
               <span className="dropzone__detail">
-                JSON array, JSON object with a <code>words</code> array, or one word per line in
-                TXT. Maximum {(MAX_DICTIONARY_FILE_BYTES / 1024 / 1024).toFixed(0)} MB.
+                A .txt file with one word per line, or JSON (an array, or an object with a{' '}
+                <code>words</code> array). Up to{' '}
+                {(MAX_DICTIONARY_FILE_BYTES / 1024 / 1024).toFixed(0)} MB and{' '}
+                {formatNumber(MAX_DICTIONARY_WORDS)} words.
               </span>
             </label>
 
-            <details className="disclosure" open={false}>
-              <summary>Or paste a list</summary>
+            <details className="disclosure">
+              <summary>Paste a list instead</summary>
               <div className="disclosure__body">
-                <label className="field-label" htmlFor="paste-name">
-                  Dictionary name
-                </label>
-                <input
-                  id="paste-name"
-                  className="text-input"
-                  type="text"
-                  maxLength={80}
-                  value={pasteName}
-                  onChange={(event) => setPasteName(event.target.value)}
-                  placeholder="For example: Support team terms"
-                />
-                <label className="field-label" htmlFor="paste-words">
-                  One word per line
-                </label>
-                <textarea
-                  id="paste-words"
-                  className="text-area"
-                  rows={8}
-                  value={pasteText}
-                  onChange={(event) => setPasteText(event.target.value)}
-                  placeholder={'project-falcon\nspring-launch\ninternal-tool'}
-                />
-                <button
-                  type="button"
-                  className="button button--secondary"
-                  onClick={handlePasteImport}
-                  disabled={
-                    pasteText.trim().length === 0 || dictionaries.length >= MAX_CUSTOM_DICTIONARIES
-                  }
-                >
-                  Import pasted list
-                </button>
+                <div className="field">
+                  <label className="field__label" htmlFor="paste-name">
+                    Name
+                  </label>
+                  <input
+                    id="paste-name"
+                    className="input"
+                    type="text"
+                    maxLength={80}
+                    value={pasteName}
+                    onChange={(event) => setPasteName(event.target.value)}
+                    placeholder="Support team terms"
+                  />
+                </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="paste-words">
+                    Words, one per line
+                  </label>
+                  <textarea
+                    id="paste-words"
+                    className="input textarea"
+                    rows={7}
+                    value={pasteText}
+                    onChange={(event) => setPasteText(event.target.value)}
+                    placeholder={'falcon\nnorthwind\nhelpdesk'}
+                  />
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={handlePasteImport}
+                    disabled={
+                      pasteText.trim().length === 0 ||
+                      dictionaries.length >= MAX_CUSTOM_DICTIONARIES
+                    }
+                  >
+                    Add list
+                  </button>
+                </div>
               </div>
             </details>
 
@@ -222,103 +200,83 @@ export default function DictionaryPage() {
                 <Callout
                   tone={message.tone === 'success' ? 'positive' : 'danger'}
                   icon={message.tone === 'success' ? 'check' : 'alert'}
-                  title={message.tone === 'success' ? 'Dictionary imported' : 'Import failed'}
+                  title={message.tone === 'success' ? undefined : 'Could not add the list'}
                 >
                   {message.text}
                 </Callout>
               ) : null}
             </div>
-
-            <p className="field-hint">
-              Limit: {formatNumber(MAX_DICTIONARY_WORDS)} words, {MAX_DICTIONARY_WORD_LENGTH}{' '}
-              characters per word. Control characters and non-string JSON entries are rejected.
-            </p>
           </section>
 
-          <section className="panel" aria-labelledby="custom-dictionaries-title">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">Active session</p>
-                <h2 id="custom-dictionaries-title" className="panel-title">
-                  Custom dictionaries
-                </h2>
-              </div>
+          <section className="block" aria-labelledby="custom-dictionaries-title">
+            <div className="block__head">
+              <h2 id="custom-dictionaries-title" className="section-title">
+                Your lists
+              </h2>
               {dictionaries.length > 0 ? (
                 <button
                   type="button"
-                  className={`button button--compact ${confirmClear ? 'button--danger' : 'button--ghost'}`}
+                  className={`button button--small ${confirmClear ? 'button--danger' : 'button--quiet'}`}
                   onClick={handleClearAll}
                 >
-                  {confirmClear ? 'Confirm clear all' : 'Clear all'}
+                  {confirmClear ? 'Remove all lists' : 'Clear all'}
                 </button>
               ) : null}
             </div>
 
             {dictionaries.length === 0 ? (
-              <div className="dictionary-empty">
-                <Icon name="dictionary" size={22} />
-                <p>
-                  No custom dictionaries in this session. The analyzer still uses zxcvbn's built-in
-                  dictionaries and common-password lists.
-                </p>
-              </div>
+              <p className="empty-note">
+                No lists yet. The analyzer already knows common passwords, names and English words.
+              </p>
             ) : (
-              <ul className="dictionary-list">
+              <ul className="list">
                 {dictionaries.map((dictionary) => (
-                  <li key={dictionary.id} className="dictionary-row">
-                    <div className="dictionary-row__identity">
-                      <label className="switch">
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          checked={dictionary.enabled}
-                          onChange={(event) => toggle(dictionary.id, event.target.checked)}
-                        />
-                        <span className="switch__track" aria-hidden="true" />
-                        <span className="visually-hidden">
-                          {dictionary.enabled ? 'Disable' : 'Enable'} {dictionary.name}
-                        </span>
-                      </label>
-                      <div>
-                        <h3>{dictionary.name}</h3>
-                        <p className="mono-meta">
-                          {formatNumber(dictionary.words.length)} unique words · imported{' '}
-                          {formatDateTime(dictionary.importedAt)}
-                        </p>
-                      </div>
+                  <li key={dictionary.id} className="list__row">
+                    <label className="switch">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={dictionary.enabled}
+                        onChange={(event) => toggle(dictionary.id, event.target.checked)}
+                      />
+                      <span className="switch__track" aria-hidden="true" />
+                      <span className="visually-hidden">Use {dictionary.name}</span>
+                    </label>
+                    <div className="list__text">
+                      <h3 className="list__title">{dictionary.name}</h3>
+                      <p className="list__meta num">
+                        {formatNumber(dictionary.words.length)} words, added{' '}
+                        {formatDateTime(dictionary.importedAt)}
+                        {dictionary.enabled ? '' : ', turned off'}
+                      </p>
                     </div>
-                    <div className="dictionary-row__actions">
-                      <span
-                        className={`status-pill ${dictionary.enabled ? 'status-pill--on' : ''}`}
-                      >
-                        {dictionary.enabled ? 'Active' : 'Disabled'}
-                      </span>
+                    <div className="list__actions">
                       {confirmRemove === dictionary.id ? (
                         <>
                           <button
                             type="button"
-                            className="button button--danger button--compact"
+                            className="button button--small button--danger"
                             onClick={() => handleRemove(dictionary.id)}
                           >
-                            Confirm remove
+                            Remove
                           </button>
                           <button
                             type="button"
-                            className="button button--ghost button--compact"
+                            className="button button--small button--quiet"
                             onClick={() => setConfirmRemove(null)}
                           >
-                            Cancel
+                            Keep
                           </button>
                         </>
                       ) : (
                         <button
                           type="button"
-                          className="text-button text-button--danger"
+                          className="icon-button icon-button--small"
                           onClick={() => handleRemove(dictionary.id)}
                           aria-label={`Remove ${dictionary.name}`}
+                          title="Remove"
                         >
                           <Icon name="trash" size={15} />
-                          Remove
                         </button>
                       )}
                     </div>
@@ -326,65 +284,56 @@ export default function DictionaryPage() {
                 ))}
               </ul>
             )}
-
-            <p className="field-hint">
-              Enabled dictionaries are used for analysis and are available as a passphrase source. A
-              dictionary with a small word count offers weak passphrase entropy.
+            <p className="field__hint">
+              Lists that are turned on are used by the analyzer and can be picked as a passphrase
+              word list.
             </p>
           </section>
         </div>
 
-        <aside className="dictionary-aside">
-          <section className="aside-panel">
-            <p className="eyebrow">How matching works</p>
-            <ul className="aside-list">
-              <li>Terms shorter than three characters are ignored to reduce noise.</li>
-              <li>
-                The longest match at a position wins; nested substrings are not counted twice.
-              </li>
-              <li>Matched terms are passed back to the strength model for re-estimation.</li>
-              <li>Matched words never appear in the result card or export.</li>
-              <li>Imported list contents are never written to local storage.</li>
+        <aside className="two-col__side">
+          <section className="side-note">
+            <h2 className="side-note__title">Kept in this tab only</h2>
+            <p>
+              Lists live in memory and are gone when you reload. They are never saved, uploaded or
+              put in exported reports, and matched words are never displayed.
+            </p>
+          </section>
+
+          <section className="side-note">
+            <h2 className="side-note__title">How matching works</h2>
+            <ul className="plain-list">
+              <li>Words shorter than three characters are ignored.</li>
+              <li>Matching ignores case, and the longest match at each position wins.</li>
+              <li>Matches are fed back into the strength estimate, which lowers it.</li>
             </ul>
-            <details className="inline-details">
-              <summary>Performance and limits</summary>
-              <div className="inline-details__body">
+            <details className="disclosure">
+              <summary>Performance</summary>
+              <div className="disclosure__body">
                 <p>
-                  Matching uses an Aho-Corasick automaton built once per dictionary, so a large list
-                  is scanned in time proportional to the candidate length rather than the number of
-                  words. Imports are capped at {formatNumber(MAX_DICTIONARY_WORDS)} words and{' '}
-                  {(MAX_DICTIONARY_FILE_BYTES / 1024 / 1024).toFixed(0)} MB.
-                </p>
-                <p>
-                  Matching is case-insensitive. Terms are normalized to NFC and lowercased for
-                  matching; your original file is not retained.
+                  Each list is compiled once into an Aho-Corasick automaton, so checking a password
+                  takes time in proportion to its length, not to the size of the list. Words are
+                  normalized to NFC and lowercased; the original file is not kept.
                 </p>
               </div>
             </details>
           </section>
 
-          <section className="aside-panel">
-            <p className="eyebrow">Built-in passphrase lists</p>
-            {Object.values(WORD_LISTS).map((list) => (
-              <div key={list.id} className="wordlist-card">
-                <h3>{list.name}</h3>
-                <p>
-                  {formatNumber(list.size)} words · {list.bitsPerWord.toFixed(2)} bits per word
-                </p>
-                <a
-                  href={list.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link"
-                >
-                  Source and license <Icon name="external" size={13} />
-                </a>
-              </div>
-            ))}
-            <p className="field-hint">
-              These lists power passphrase generation. They are not added to zxcvbn's analysis
-              dictionaries. zxcvbn's own word and password lists remain in the model.
-            </p>
+          <section className="side-note">
+            <h2 className="side-note__title">Built-in passphrase lists</h2>
+            <ul className="plain-list">
+              {Object.values(WORD_LISTS).map((list) => (
+                <li key={list.id}>
+                  <a href={list.source} target="_blank" rel="noopener noreferrer">
+                    {list.name}
+                  </a>
+                  <span className="num">
+                    , {formatNumber(list.size)} words, {list.bitsPerWord.toFixed(2)} bits each
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>These are used for passphrases only, not for analysis.</p>
           </section>
         </aside>
       </div>

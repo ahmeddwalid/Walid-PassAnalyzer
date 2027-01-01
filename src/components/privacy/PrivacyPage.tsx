@@ -1,56 +1,18 @@
-import { PageIntro } from '../layout/PageIntro';
-import { Icon } from '../Icon';
+import { PageHeader } from '../layout/PageHeader';
 import { Callout } from '../ui/Callout';
-import { hashForRoute } from '../../hooks/useRoute';
-
-const STATUS_ITEMS = [
-  { value: '0', label: 'bytes sent by default analysis' },
-  { value: '5', label: 'SHA-1 hex characters in an optional breach check' },
-  { value: '2', label: 'local preferences: theme and auto-clear' },
-  { value: 'none', label: 'accounts, analytics, telemetry, or password storage' },
-];
 
 export default function PrivacyPage() {
   return (
     <div className="page page--privacy">
-      <PageIntro
-        number="06"
-        label="Privacy"
-        title={
-          <>
-            What leaves
-            <br />
-            <span className="display-title__accent">this page.</span>
-          </>
-        }
-        lede="A precise account of what runs locally, what can leave the browser, and what the browser cannot promise. These statements describe the implementation, not a marketing policy."
-        meta={
-          <>
-            <span className="hero-meta-item">
-              <span className="status-dot" aria-hidden="true" /> no analytics
-            </span>
-            <span className="hero-meta-item">self-hosted assets</span>
-            <span className="hero-meta-item">source available</span>
-          </>
-        }
+      <PageHeader
+        title="Privacy"
+        description="What runs on your device, what can leave it, and what a browser cannot promise. This describes how the code actually behaves."
       />
 
-      <div className="privacy-status-grid" aria-label="Privacy summary">
-        {STATUS_ITEMS.map((item) => (
-          <div key={item.label} className="privacy-stat">
-            <span className="privacy-stat__value">{item.value}</span>
-            <span className="privacy-stat__label">{item.label}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="privacy-layout">
-        <article className="privacy-article">
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">01</span>
-              <h2>Default analysis is local</h2>
-            </div>
+      <div className="article-layout article-layout--aside-right">
+        <article className="prose">
+          <section className="prose-section">
+            <h2>Default analysis is local</h2>
             <p>
               The candidate you enter is processed by JavaScript running in this tab. The strength
               model, pattern matching, entropy calculation, comparison logic, dictionary matching,
@@ -62,10 +24,10 @@ export default function PrivacyPage() {
               fonts, or a CDN at runtime. React, zxcvbn, jsPDF, the fonts, and the wordlists are
               served from the same GitHub Pages origin as the application.
             </p>
-            <div className="privacy-columns">
+            <div className="prose-columns">
               <div>
-                <p className="eyebrow">Not collected</p>
-                <ul className="privacy-list">
+                <h3>Never collected</h3>
+                <ul>
                   <li>Passwords or password fragments</li>
                   <li>Analysis results or scores</li>
                   <li>Account identifiers or email addresses</li>
@@ -74,8 +36,8 @@ export default function PrivacyPage() {
                 </ul>
               </div>
               <div>
-                <p className="eyebrow">Generated locally</p>
-                <ul className="privacy-list">
+                <h3>Created on your device</h3>
+                <ul>
                   <li>Strength assessments and pattern maps</li>
                   <li>Comparison rankings</li>
                   <li>Password and passphrase candidates</li>
@@ -86,22 +48,19 @@ export default function PrivacyPage() {
             </div>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">02</span>
-              <h2>When a request can leave the browser</h2>
-            </div>
+          <section className="prose-section">
+            <h2>When a request can leave the browser</h2>
             <p>
               There are two categories: an explicit action inside the app, and ordinary hosting
               metadata.
             </p>
             <div
-              className="table-wrap"
+              className="table-scroll"
               role="region"
               aria-label="Network request comparison"
               tabIndex={0}
             >
-              <table className="data-table">
+              <table className="table">
                 <caption className="visually-hidden">
                   Network requests made by the application
                 </caption>
@@ -119,7 +78,7 @@ export default function PrivacyPage() {
                     <td>Nothing leaves the tab.</td>
                   </tr>
                   <tr>
-                    <th scope="row">“Check this candidate”</th>
+                    <th scope="row">Check known breaches</th>
                     <td>
                       <code>api.pwnedpasswords.com</code>
                     </td>
@@ -155,11 +114,8 @@ export default function PrivacyPage() {
             </Callout>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">03</span>
-              <h2>Clipboard behavior</h2>
-            </div>
+          <section className="prose-section">
+            <h2>Clipboard behavior</h2>
             <p>
               Clipboard writes occur only when you press a copy control. The browser's Clipboard
               API, or a temporary textarea fallback, receives the value. This application does not
@@ -172,11 +128,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">04</span>
-              <h2>Imported dictionaries</h2>
-            </div>
+          <section className="prose-section">
+            <h2>Imported dictionaries</h2>
             <p>
               Dictionary files are read with the browser's File API and parsed in this tab. The
               contents are not uploaded. Imported dictionaries are held in memory for the current
@@ -190,11 +143,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">05</span>
-              <h2>Reports and filenames</h2>
-            </div>
+          <section className="prose-section">
+            <h2>Reports and filenames</h2>
             <p>
               The PDF and text report builders do not accept the candidate as an argument. They
               receive only the sanitized assessment, attack estimates, pattern descriptions,
@@ -208,11 +158,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">06</span>
-              <h2>What the browser cannot guarantee</h2>
-            </div>
+          <section className="prose-section">
+            <h2>What the browser cannot guarantee</h2>
             <p>
               JavaScript cannot reliably erase every copy of a secret from memory. React state,
               browser internals, form history, extensions, operating-system input methods, and crash
@@ -225,18 +172,15 @@ export default function PrivacyPage() {
               and a browser profile you control. For a high-value account, test an invented
               candidate before using it, or use a password manager on the account itself.
             </p>
-            <Callout tone="neutral" icon="offline" title="What “local” means here">
+            <Callout tone="neutral" icon="info" title="What local means here">
               The application does not transmit the candidate. It does not follow that the candidate
               is confined to the tab in a way the browser can prove. The honest boundary is the
-              implementation plus the trustworthiness of your device.
+              implementation plus how far you trust your device.
             </Callout>
           </section>
 
-          <section className="learn-section">
-            <div className="learn-section__heading">
-              <span className="section-number">07</span>
-              <h2>Preferences and hosting</h2>
-            </div>
+          <section className="prose-section">
+            <h2>Preferences and hosting</h2>
             <p>
               Two benign preferences may be stored in <code>localStorage</code>:{' '}
               <code>pa.theme</code> (light or dark) and <code>pa.autoClear</code> (whether the
@@ -257,41 +201,20 @@ export default function PrivacyPage() {
               source under Apache-2.0; review it, run it locally, or report a problem through the
               repository.
             </p>
-            <div className="privacy-links">
-              <a className="text-link" href={hashForRoute('analyze')}>
-                Back to the analyzer <Icon name="arrowRight" size={14} />
-              </a>
-              <a
-                className="text-link"
-                href="https://github.com/ahmeddwalid/Walid-PassAnalyzer"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read the source <Icon name="external" size={14} />
-              </a>
-            </div>
           </section>
         </article>
 
-        <aside className="privacy-aside">
-          <section className="aside-panel">
-            <p className="eyebrow">Short version</p>
-            <ul className="aside-list">
-              <li>Analysis is local and does not make a request.</li>
-              <li>Breach checking is opt-in and sends a prefix only.</li>
-              <li>Dictionaries are session-only and never uploaded.</li>
-              <li>Exports contain assessment data, never the password.</li>
-              <li>No claim is made that memory is perfectly erased.</li>
-            </ul>
-          </section>
-          <section className="aside-panel aside-panel--annotation">
-            <p className="eyebrow">Design principle</p>
-            <p className="annotation-text">
-              Privacy claims should be specific enough to verify and modest enough to remain true
-              when the browser behaves badly.
-            </p>
-            <p className="annotation-signature">Walid PassAnalyzer · privacy note</p>
-          </section>
+        <aside className="summary-box" aria-labelledby="privacy-summary-title">
+          <h2 id="privacy-summary-title" className="summary-box__title">
+            The short version
+          </h2>
+          <ul className="plain-list">
+            <li>Analysis runs on your device and makes no network request.</li>
+            <li>The breach check only runs when you ask, and sends a 5-character hash prefix.</li>
+            <li>Custom word lists stay in the tab and are never uploaded.</li>
+            <li>Reports never contain the password.</li>
+            <li>No accounts, analytics or tracking.</li>
+          </ul>
         </aside>
       </div>
     </div>

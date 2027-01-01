@@ -1,6 +1,5 @@
 import { ANALYZER_EXAMPLES } from '../../constants';
 import { hashForRoute } from '../../hooks/useRoute';
-import { Icon } from '../Icon';
 
 interface AnalyzerEmptyStateProps {
   onLoadExample: (value: string) => void;
@@ -8,38 +7,30 @@ interface AnalyzerEmptyStateProps {
 
 export function AnalyzerEmptyState({ onLoadExample }: AnalyzerEmptyStateProps) {
   return (
-    <section className="examples-strip" aria-labelledby="examples-title">
-      <div className="examples-strip__head">
-        <h2 id="examples-title" className="examples-strip__title">
-          Try a sample password
-        </h2>
-        <p className="examples-strip__note">
-          Test an invented value rather than a real account password.
-        </p>
-      </div>
-
-      <div className="example-buttons">
+    <section className="starter" aria-labelledby="examples-title">
+      <h2 id="examples-title" className="starter__title">
+        Not sure what to test? Try one of these
+      </h2>
+      <ul className="starter__list">
         {ANALYZER_EXAMPLES.map((example) => (
-          <button
-            key={example.id}
-            type="button"
-            className="example-button"
-            onClick={() => onLoadExample(example.value)}
-          >
-            <span className="example-button__label">{example.label}</span>
-            <span className="example-button__value" aria-hidden="true">
-              {example.value}
-            </span>
-          </button>
+          <li key={example.id}>
+            <button
+              type="button"
+              className="starter__example"
+              onClick={() => onLoadExample(example.value)}
+            >
+              <span className="starter__example-label">{example.label}</span>
+              <code className="starter__example-value" aria-hidden="true">
+                {example.value}
+              </code>
+            </button>
+          </li>
         ))}
-      </div>
-
-      <div className="examples-strip__footer">
-        <a className="examples-strip__link" href={hashForRoute('generate')}>
-          <span>Need a strong password? Open the generator</span>
-          <Icon name="arrowRight" size={14} />
-        </a>
-      </div>
+      </ul>
+      <p className="starter__hint">
+        Avoid typing a password you actually use. If you need a new one,{' '}
+        <a href={hashForRoute('generate')}>generate it here</a>.
+      </p>
     </section>
   );
 }

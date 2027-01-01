@@ -6,97 +6,76 @@ import { Callout } from '../ui/Callout';
 interface GeneratorOutputProps {
   value: string;
   label: string;
-  meta: ReactNode;
   onRegenerate: () => void;
-  dirty?: boolean;
+  canRegenerate?: boolean;
   error?: string | null;
   loading?: boolean;
-  footnote?: ReactNode;
+  children?: ReactNode;
 }
 
 export function GeneratorOutput({
   value,
   label,
-  meta,
   onRegenerate,
-  dirty = false,
+  canRegenerate = true,
   error = null,
   loading = false,
-  footnote,
+  children,
 }: GeneratorOutputProps) {
   const [revealed, setRevealed] = useState(true);
   const hiddenValue = '•'.repeat(Math.min(Array.from(value).length, 42));
 
   return (
-    <section className="panel generator-output" aria-labelledby="generator-output-title">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">Output</p>
-          <h2 id="generator-output-title" className="panel-title">
-            {label}
-          </h2>
-        </div>
-        <span className="local-tag">
-          <span className="status-dot" aria-hidden="true" />
-          generated locally
-        </span>
-      </div>
+    <section className="output" aria-labelledby="generator-output-title">
+      <h2 id="generator-output-title" className="visually-hidden">
+        {label}
+      </h2>
 
-      <div className="secret-value" data-hidden={!revealed ? 'true' : undefined}>
-        <code aria-hidden={!revealed}>{revealed ? value : hiddenValue}</code>
+      <div className="output__value" data-hidden={!revealed ? 'true' : undefined}>
+        <code className="secret" aria-hidden={!revealed}>
+          {revealed ? value : hiddenValue}
+        </code>
         {!revealed ? (
-          <span className="visually-hidden">
-            Generated value is hidden. Use the reveal control to read it.
-          </span>
+          <span className="visually-hidden">The value is hidden. Use Show to read it.</span>
         ) : null}
       </div>
 
-      <div className="secret-actions">
+      <div className="output__actions">
+        <CopyButton value={value} label="Copy" disabled={!value || loading} primary />
         <button
           type="button"
-          className="button button--secondary button--compact"
+          className="button"
+          onClick={onRegenerate}
+          disabled={loading || !canRegenerate}
+        >
+          <Icon name="refresh" size={15} />
+          Regenerate
+        </button>
+        <button
+          type="button"
+          className="button button--quiet"
           onClick={() => setRevealed((current) => !current)}
           aria-pressed={!revealed}
           disabled={!value}
         >
           <Icon name={revealed ? 'eyeOff' : 'eye'} size={15} />
-          {revealed ? 'Hide' : 'Reveal'}
-        </button>
-        <CopyButton value={value} label="Copy" disabled={!value || loading} />
-        <button
-          type="button"
-          className="button button--primary button--compact"
-          onClick={onRegenerate}
-          disabled={loading}
-        >
-          <Icon name="refresh" size={15} />
-          Regenerate
+          {revealed ? 'Hide' : 'Show'}
         </button>
       </div>
 
-      <div className="secret-meta">{meta}</div>
-
-      {dirty ? (
-        <p className="generator-dirty">
-          <Icon name="info" size={15} />
-          Settings changed. Regenerate to apply them.
-        </p>
-      ) : null}
-
       {loading ? (
-        <p className="generator-dirty" role="status">
-          <Icon name="clock" size={15} />
-          Loading the selected word list...
+        <p className="output__status" role="status">
+          Loading the word list...
         </p>
       ) : null}
 
       {error ? (
-        <Callout tone="danger" icon="alert" title="Generation failed">
+        <Callout tone="danger" icon="alert" title="Could not generate">
           {error}
         </Callout>
       ) : null}
 
-      {footnote ? <div className="generator-output__footnote">{footnote}</div> : null}
+      {children ? <div className="output__facts">{children}</div> : null}
     </section>
   );
 }

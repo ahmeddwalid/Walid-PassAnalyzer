@@ -13,7 +13,7 @@ import {
 } from '../../services/analysis';
 import type { AnalysisResult, ComparisonEntry } from '../../types';
 import { Icon } from '../Icon';
-import { PageIntro } from '../layout/PageIntro';
+import { PageHeader } from '../layout/PageHeader';
 import { Callout } from '../ui/Callout';
 import { ComparisonInput } from './ComparisonInput';
 import { ComparisonResults } from './ComparisonResults';
@@ -177,68 +177,20 @@ export default function ComparisonPage() {
 
   return (
     <div className="page page--comparison">
-      <PageIntro
-        number="03"
-        label="Comparison"
-        title={
-          <>
-            Choose with evidence,
-            <br />
-            <span className="display-title__accent">not guesswork.</span>
-          </>
-        }
-        lede="Compare up to six candidates by modelled guessability. Results are anonymized: the comparison never displays the candidate text, and no candidate is copied or exported."
-        meta={
-          <>
-            <span className="hero-meta-item">
-              <span className="status-dot" aria-hidden="true" /> local only
-            </span>
-            <span className="hero-meta-item">no plaintext in results</span>
-            <span className="hero-meta-item">ranked by estimated guesses</span>
-          </>
-        }
+      <PageHeader
+        title="Compare passwords"
+        description="Rank two to six candidates by how many guesses they would take. Results refer to them by letter and never show what you typed."
       />
 
-      <Callout tone="warning" icon="alert" title="Use invented candidates">
-        Do not paste several live account passwords into any web page. Use test candidates that
-        resemble the choices you are considering. This tool does not store them, but a browser
-        extension, operating system, or another process on the device may still observe input.
-      </Callout>
-
-      <section className="panel comparison-inputs" aria-labelledby="comparison-inputs-title">
-        <div className="panel-heading">
-          <div>
-            <p className="eyebrow">Inputs</p>
-            <h2 id="comparison-inputs-title" className="panel-title">
-              Candidates
-            </h2>
-          </div>
-          <div className="input-actions">
-            <button
-              type="button"
-              className="button button--secondary button--compact"
-              onClick={addCandidate}
-              disabled={candidates.length >= MAX_COMPARISON_CANDIDATES}
-            >
-              <Icon name="plus" size={15} />
-              Add candidate
-            </button>
-            {hasValues ? (
-              <button
-                type="button"
-                className="button button--ghost button--compact"
-                onClick={clearAll}
-              >
-                Clear all
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="comparison-input-grid">
+      <section className="compare-inputs" aria-labelledby="comparison-inputs-title">
+        <h2 id="comparison-inputs-title" className="visually-hidden">
+          Candidates
+        </h2>
+        <ol className="compare-inputs__list">
           {candidates.map((candidate, index) => (
             <ComparisonInput
               key={candidate.id}
+              letter={String.fromCharCode(65 + index)}
               label={labelFor(index)}
               value={candidate.value}
               onChange={(value) => updateCandidate(candidate.id, value)}
@@ -249,20 +201,34 @@ export default function ComparisonPage() {
               }}
             />
           ))}
-        </div>
+        </ol>
 
-        <div className="comparison-status-row">
-          <span className={`analysis-status analysis-status--${updating ? 'working' : 'idle'}`}>
-            <span className="analysis-status__mark" aria-hidden="true" />
+        <div className="compare-inputs__footer">
+          <div className="compare-inputs__buttons">
+            <button
+              type="button"
+              className="button"
+              onClick={addCandidate}
+              disabled={candidates.length >= MAX_COMPARISON_CANDIDATES}
+            >
+              <Icon name="plus" size={15} />
+              Add candidate
+            </button>
+            {hasValues ? (
+              <button type="button" className="button button--quiet" onClick={clearAll}>
+                Clear all
+              </button>
+            ) : null}
+          </div>
+          <p className="compare-inputs__status" aria-live="polite">
             {!ready
-              ? 'Preparing the local strength model...'
+              ? 'Loading the strength model...'
               : updating
-                ? 'Comparing candidates...'
-                : hasValues
-                  ? 'Comparison is current.'
-                  : 'Enter at least two candidates to compare.'}
-          </span>
-          <span className="mono-meta">{MAX_COMPARISON_CANDIDATES} candidates maximum</span>
+                ? 'Comparing...'
+                : candidates.length >= MAX_COMPARISON_CANDIDATES
+                  ? `${MAX_COMPARISON_CANDIDATES} is the most you can compare at once.`
+                  : 'Use made-up examples, not passwords you already use.'}
+          </p>
         </div>
         <p className="visually-hidden" role="status" aria-live="polite">
           {announcement}
@@ -277,8 +243,8 @@ export default function ComparisonPage() {
 
       <ComparisonResults entries={entries} duplicateCount={duplicateCount} updating={updating} />
 
-      {hasValues && entries.length === 0 && !error && !updating ? (
-        <p className="comparison-note">Add another non-empty candidate to produce a ranking.</p>
+      {hasValues && entries.length < 2 && !error && !updating ? (
+        <p className="empty-note">Fill in at least two candidates to see a ranking.</p>
       ) : null}
     </div>
   );

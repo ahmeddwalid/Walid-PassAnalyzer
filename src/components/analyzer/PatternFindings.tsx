@@ -30,12 +30,12 @@ export function PatternMap({ result }: PatternMapProps) {
     <div className="pattern-map">
       <div className="pattern-map__bar" aria-hidden="true">
         {result.patterns.length === 0 ? (
-          <span className="pattern-segment pattern-segment--unknown" style={{ width: '100%' }} />
+          <span className="pattern-map__segment pattern--unknown" style={{ width: '100%' }} />
         ) : (
           result.patterns.map((pattern, index) => (
             <span
               key={`${pattern.kind}-${pattern.start}-${index}`}
-              className={`pattern-segment pattern-segment--${pattern.kind}`}
+              className={`pattern-map__segment pattern--${pattern.kind}`}
               style={{ width: `${Math.max(2, (pattern.length / total) * 100)}%` }}
             />
           ))
@@ -46,8 +46,8 @@ export function PatternMap({ result }: PatternMapProps) {
           <span>No pattern map available</span>
         ) : (
           presentKinds.map((kind) => (
-            <span key={kind} className="pattern-legend-item">
-              <span className={`pattern-swatch pattern-segment--${kind}`} aria-hidden="true" />
+            <span key={kind} className="pattern-map__key">
+              <span className={`swatch pattern--${kind}`} aria-hidden="true" />
               {PATTERN_LABELS[kind]}
             </span>
           ))
@@ -65,105 +65,104 @@ export function PatternFindings({ result }: PatternFindingsProps) {
   const patterns = result.patterns.filter((pattern) => pattern.kind !== 'bruteforce');
 
   return (
-    <section className="detail-card" aria-labelledby="patterns-title">
-      <div className="detail-card__head">
-        <div>
-          <h3 id="patterns-title" className="detail-card__title">
-            Detected patterns
-          </h3>
-          <p className="detail-card__subtitle">
-            Positions and types of patterns found in your password, without exposing the text
-            itself.
-          </p>
-        </div>
-      </div>
+    <section className="detail-section" aria-labelledby="patterns-title">
+      <h3 id="patterns-title" className="detail-section__title">
+        Detected patterns
+      </h3>
+      <p className="detail-section__intro">
+        Where the guessable parts sit, by character position. The text itself is never shown.
+      </p>
 
       <PatternMap result={result} />
 
       {patterns.length === 0 ? (
-        <div className="pattern-empty">
-          <Icon name="check" size={18} />
-          <p>
-            No recognizable words, dates, or keyboard runs were found. Strength comes from
-            unpredictable characters rather than familiar patterns.
-          </p>
-        </div>
+        <p className="detail-section__empty">
+          No words, dates, keyboard runs or sequences were found. The estimate comes from the
+          characters themselves.
+        </p>
       ) : (
-        <ul className="pattern-list">
-          {patterns.map((pattern, index) => (
-            <li key={`${pattern.kind}-${pattern.start}-${index}`} className="pattern-row">
-              <div className="pattern-row__kind">
-                <span
-                  className={`pattern-swatch pattern-segment--${pattern.kind}`}
-                  aria-hidden="true"
-                />
-                <span>{PATTERN_LABELS[pattern.kind]}</span>
-              </div>
-              <div className="pattern-row__span">
-                {pattern.start === pattern.end
-                  ? `char ${pattern.start}`
-                  : `chars ${pattern.start}–${pattern.end}`}
-              </div>
-              <p className="pattern-row__note">{pattern.note}</p>
-              <div className="pattern-row__weight">
-                <span className="mono-meta">~{formatPowerOfTen(pattern.guessesLog10)}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <table className="table">
+          <caption className="visually-hidden">Patterns found, with their positions</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pattern</th>
+              <th scope="col">Characters</th>
+              <th scope="col">What it means</th>
+              <th scope="col" className="table__num">
+                Guesses
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {patterns.map((pattern, index) => (
+              <tr key={`${pattern.kind}-${pattern.start}-${index}`}>
+                <td>
+                  <span className="pattern-label">
+                    <span className={`swatch pattern--${pattern.kind}`} aria-hidden="true" />
+                    {PATTERN_LABELS[pattern.kind]}
+                  </span>
+                </td>
+                <td className="num">
+                  {pattern.start === pattern.end
+                    ? pattern.start
+                    : `${pattern.start} to ${pattern.end}`}
+                </td>
+                <td>{pattern.note}</td>
+                <td className="table__num num">{formatPowerOfTen(pattern.guessesLog10)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       {result.customMatches.length > 0 ? (
-        <div className="custom-match-block">
-          <div className="custom-match-block__head">
-            <Icon name="dictionary" size={16} />
-            <h4>Imported dictionary matches</h4>
-          </div>
-          <p>
-            Matched words are hidden to keep sensitive lists private. Only the dictionary name and
-            character positions are shown.
-          </p>
+        <div className="custom-matches">
+          <h4 className="custom-matches__title">
+            <Icon name="dictionary" size={15} />
+            Matches from your word lists
+          </h4>
+          <p>The matched words stay hidden. Only the list name and positions are shown.</p>
           <ul>
             {result.customMatches.slice(0, 6).map((match) => (
               <li key={`${match.dictionaryId}-${match.start}-${match.end}`}>
                 <span>
-                  {match.dictionaryName} · chars {match.start}–{match.end}
+                  {match.dictionaryName}, characters {match.start} to {match.end}
                 </span>
                 <span className={`severity severity--${match.severity}`}>{match.severity}</span>
               </li>
             ))}
           </ul>
           {result.customMatches.length > 6 ? (
-            <p className="mono-meta">+{result.customMatches.length - 6} more matches not shown</p>
+            <p>{result.customMatches.length - 6} more matches not shown.</p>
           ) : null}
         </div>
       ) : null}
 
-      <dl className="tech-ledger" aria-label="Technical model measurements">
-        <div className="tech-ledger__item">
+      <dl className="stats" aria-label="Model measurements">
+        <div>
           <dt>Estimated guesses</dt>
-          <dd>
+          <dd className="num">
             {formatPowerOfTen(result.guessesLog10)}
             <span>{formatGuesses(result.guessesLog10)}</span>
           </dd>
         </div>
-        <div className="tech-ledger__item">
+        <div>
           <dt>Length</dt>
-          <dd>
+          <dd className="num">
             {result.codePointLength.toLocaleString('en-US')}
             <span>{result.codePointLength === 1 ? 'character' : 'characters'}</span>
           </dd>
         </div>
-        <div className="tech-ledger__item">
-          <dt>Pattern coverage</dt>
-          <dd>
+        <div>
+          <dt>Covered by patterns</dt>
+          <dd className="num">
             {Math.round(result.patternCoverage * 100)}%<span>of characters</span>
           </dd>
         </div>
-        <div className="tech-ledger__item">
+        <div>
           <dt>zxcvbn score</dt>
-          <dd>
-            {result.score} / 4<span>{result.calcTimeMs.toLocaleString('en-US')} ms local</span>
+          <dd className="num">
+            {result.score} of 4<span>{result.calcTimeMs.toLocaleString('en-US')} ms</span>
           </dd>
         </div>
       </dl>

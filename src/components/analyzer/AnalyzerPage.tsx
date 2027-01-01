@@ -10,7 +10,7 @@ import {
   loadAnalyzer,
 } from '../../services/analysis';
 import type { AnalysisResult, BreachResult } from '../../types';
-import { Icon } from '../Icon';
+import { PageHeader } from '../layout/PageHeader';
 import { AnalyzerEmptyState } from './AnalyzerEmptyState';
 import { AssessmentSummary } from './AssessmentSummary';
 import { AttackSpectrum } from './AttackSpectrum';
@@ -36,14 +36,6 @@ export default function AnalyzerPage() {
   const [autoClearMessage, setAutoClearMessage] = useState('');
   const [detailsOpen, setDetailsOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleJumpToBreach = useCallback(() => {
-    const title = document.getElementById('breach-title');
-    if (title) {
-      title.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      title.focus();
-    }
-  }, []);
 
   const debounced = useDebouncedVersionedValue(password, inputVersion, ANALYSIS_DEBOUNCE_MS);
   const isStale = password.length > 0 && inputVersion !== analyzedVersion;
@@ -156,84 +148,68 @@ export default function AnalyzerPage() {
   const status = loadError
     ? loadError
     : !analyzerReady
-      ? 'Preparing the local strength model...'
+      ? 'Loading the strength model...'
       : error
         ? 'Assessment failed. The candidate was not logged or transmitted.'
         : password.length === 0
-          ? 'Waiting for a candidate. Nothing is sent anywhere.'
+          ? 'Nothing typed yet.'
           : isStale
-            ? 'Updating the assessment as you type...'
+            ? 'Updating...'
             : result
-              ? `Analyzed locally in ${result.calcTimeMs.toLocaleString('en-US')} ms. Nothing left this tab.`
-              : 'Ready to assess.';
+              ? `Checked on this device in ${result.calcTimeMs.toLocaleString('en-US')} ms. Nothing was sent.`
+              : 'Ready.';
 
   return (
     <div className="page page--analyzer">
-      <div className="analyzer-shell">
-        <header className="analyzer-intro">
-          <h1 className="analyzer-intro__title">How strong is your password?</h1>
-          <p className="analyzer-intro__lede">
-            Check password strength immediately. Analysis runs locally in your browser without
-            storing or transmitting your input.
-          </p>
-        </header>
+      <PageHeader
+        title="Check a password"
+        description="See how quickly a password could be guessed and what gives it away. The check runs in your browser; nothing you type is stored or sent."
+      />
 
-        <PasswordField
-          password={password}
-          onPasswordChange={handlePasswordChange}
-          onClear={handleClear}
-          inputRef={inputRef}
-          autoClear={autoClear}
-          onAutoClearChange={handleAutoClearChange}
-          autoClearMessage={autoClearMessage}
-          status={status}
-          statusTone={statusTone}
-          error={loadError ? null : error}
-        />
+      <PasswordField
+        password={password}
+        onPasswordChange={handlePasswordChange}
+        onClear={handleClear}
+        inputRef={inputRef}
+        autoClear={autoClear}
+        onAutoClearChange={handleAutoClearChange}
+        autoClearMessage={autoClearMessage}
+        status={status}
+        statusTone={statusTone}
+        error={loadError ? null : error}
+      />
 
-        {password.length === 0 ? <AnalyzerEmptyState onLoadExample={handleExample} /> : null}
+      {password.length === 0 ? <AnalyzerEmptyState onLoadExample={handleExample} /> : null}
 
-        {password.length > 0 && !result && !error && !loadError ? (
-          <div className="panel waiting-panel" role="status">
-            <Icon name="analyze" size={20} />
-            <div>
-              <p className="waiting-panel__title">
-                {analyzerReady ? 'Evaluating patterns' : 'Loading the local model'}
-              </p>
-              <p>
-                {analyzerReady
-                  ? 'Results appear as soon as the local check finishes.'
-                  : 'The model loads once in your browser and is reused locally.'}
-              </p>
+      {password.length > 0 && !result && !error && !loadError ? (
+        <p className="pending-note" role="status">
+          {analyzerReady ? 'Checking...' : 'Loading the strength model. This happens once.'}
+        </p>
+      ) : null}
+
+      {result && password.length > 0 && !error && !loadError ? (
+        <div className={`results${isStale ? ' is-stale' : ''}`} aria-busy={isStale}>
+          <AssessmentSummary
+            result={result}
+            breach={breach}
+            detailsOpen={detailsOpen}
+            onToggleDetails={() => setDetailsOpen((open) => !open)}
+          />
+
+          {!isStale ? (
+            <div className="result-tools">
+              <BreachCheck password={password} result={breach} onResult={setBreach} />
+              <ExportReport result={result} breach={breach} disabled={isStale} />
             </div>
+          ) : null}
+
+          <div id="detailed-analysis" className="details" hidden={!detailsOpen}>
+            <PatternFindings result={result} />
+            <AttackSpectrum />
+            <Recommendations result={result} />
           </div>
-        ) : null}
-
-        {result && password.length > 0 && !error && !loadError ? (
-          <div className={`analyzer-results${isStale ? ' is-stale' : ''}`} aria-busy={isStale}>
-            <AssessmentSummary
-              result={result}
-              breach={breach}
-              detailsOpen={detailsOpen}
-              onToggleDetails={() => setDetailsOpen((open) => !open)}
-              onJumpToBreach={handleJumpToBreach}
-            />
-
-            <div id="detailed-analysis" className="details-panel" hidden={!detailsOpen}>
-              <AttackSpectrum result={result} />
-              <PatternFindings result={result} />
-              <Recommendations result={result} />
-            </div>
-
-            {!isStale ? (
-              <div className="utility-grid">
-                <BreachCheck password={password} result={breach} onResult={setBreach} />
-                <ExportReport result={result} breach={breach} disabled={isStale} />
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

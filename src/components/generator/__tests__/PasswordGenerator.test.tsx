@@ -10,7 +10,7 @@ describe('PasswordGenerator', () => {
     render(<PasswordGenerator />);
 
     const output = await waitFor(() => {
-      const element = document.querySelector('.secret-value code');
+      const element = document.querySelector('.output__value code');
       expect(element?.textContent?.length).toBeGreaterThan(0);
       return element as HTMLElement;
     });
@@ -22,7 +22,7 @@ describe('PasswordGenerator', () => {
     expect(value).toMatch(/[^a-zA-Z0-9]/);
 
     await user.click(screen.getByRole('button', { name: 'Copy' }));
-    const afterClick = document.querySelector('.secret-value code')?.textContent ?? '';
+    const afterClick = document.querySelector('.output__value code')?.textContent ?? '';
     expect(afterClick).toBe(value);
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(afterClick);
@@ -34,26 +34,26 @@ describe('PasswordGenerator', () => {
     const user = userEvent.setup();
     render(<PasswordGenerator />);
     await waitFor(() => {
-      expect(document.querySelector('.secret-value code')?.textContent?.length).toBeGreaterThan(0);
+      expect(document.querySelector('.output__value code')?.textContent?.length).toBeGreaterThan(0);
     });
 
     await user.click(screen.getByRole('button', { name: /maximum compatibility/i }));
 
     await waitFor(() => {
-      const value = document.querySelector('.secret-value code')?.textContent ?? '';
+      const value = document.querySelector('.output__value code')?.textContent ?? '';
       expect(Array.from(value)).toHaveLength(16);
       expect(value).toMatch(/^[a-zA-Z0-9]+$/);
       expect(value).not.toMatch(/[Il1Lo0O]/);
     });
   });
 
-  it('disables generation for an invalid length', async () => {
+  it('blocks generation for an invalid length', async () => {
     const user = userEvent.setup();
     render(<PasswordGenerator />);
     const length = screen.getByLabelText('Length');
     await user.clear(length);
     await user.type(length, '3');
-    expect(screen.getByRole('button', { name: /generate password/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /regenerate/i })).toBeDisabled();
     expect(screen.getByText(/length must be at least 4/i)).toBeInTheDocument();
   });
 });

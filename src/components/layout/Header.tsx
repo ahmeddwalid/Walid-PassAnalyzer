@@ -22,18 +22,18 @@ interface NavEntry {
 const TOOL_LINKS: NavEntry[] = [
   { route: 'analyze', label: 'Analyze', hint: 'Check password strength', icon: 'analyze' },
   { route: 'generate', label: 'Generate', hint: 'Create random passwords', icon: 'generate' },
-  { route: 'compare', label: 'Compare', hint: 'Rank candidates side by side', icon: 'compare' },
+  { route: 'compare', label: 'Compare', hint: 'Rank several candidates', icon: 'compare' },
   {
     route: 'dictionaries',
     label: 'Dictionaries',
-    hint: 'Add custom word lists',
+    hint: 'Add your own word lists',
     icon: 'dictionary',
   },
 ];
 
 const INFO_LINKS: NavEntry[] = [
-  { route: 'learn', label: 'Learn', hint: 'Password guidance', icon: 'learn' },
-  { route: 'privacy', label: 'Privacy', hint: 'How data is handled', icon: 'shield' },
+  { route: 'learn', label: 'Learn', hint: 'How to choose passwords', icon: 'learn' },
+  { route: 'privacy', label: 'Privacy', hint: 'What leaves your browser', icon: 'shield' },
 ];
 
 export function Header({ route, theme, onToggleTheme }: HeaderProps) {
@@ -71,43 +71,38 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
   }, [menuOpen]);
 
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
+    <header className="topbar">
+      <div className="topbar__inner">
         <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
-          <BrandMark size={28} />
-          <span className="brand__name">
-            Walid <span className="brand__product">PassAnalyzer</span>
-          </span>
+          <BrandMark size={22} />
+          <span className="brand__name">Walid PassAnalyzer</span>
         </a>
 
-        <nav className="desktop-nav" aria-label="Primary">
-          <div className="desktop-nav__tools">
-            {TOOL_LINKS.map((item) => (
-              <a
-                key={item.route}
-                href={hashForRoute(item.route)}
-                className="desktop-nav__link"
-                aria-current={route === item.route ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-          <div className="desktop-nav__info">
-            {INFO_LINKS.map((item) => (
-              <a
-                key={item.route}
-                href={hashForRoute(item.route)}
-                className="desktop-nav__secondary"
-                aria-current={route === item.route ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
+        <nav className="topnav" aria-label="Primary">
+          {TOOL_LINKS.map((item) => (
+            <a
+              key={item.route}
+              href={hashForRoute(item.route)}
+              className="topnav__link"
+              aria-current={route === item.route ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+          <span className="topnav__divider" aria-hidden="true" />
+          {INFO_LINKS.map((item) => (
+            <a
+              key={item.route}
+              href={hashForRoute(item.route)}
+              className="topnav__link topnav__link--quiet"
+              aria-current={route === item.route ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
-        <div className="header-actions">
+        <div className="topbar__actions">
           <a
             className="icon-button"
             href={REPOSITORY_URL}
@@ -116,7 +111,7 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
             aria-label="Source code on GitHub"
             title="Source code on GitHub"
           >
-            <Icon name="github" size={18} />
+            <Icon name="github" size={17} />
           </a>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
@@ -128,58 +123,30 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
+            <Icon name={menuOpen ? 'close' : 'menu'} size={19} />
           </button>
         </div>
       </div>
 
       <div id="mobile-navigation" ref={menuRef} className="mobile-nav" hidden={!menuOpen}>
         <nav aria-label="Mobile primary">
-          <p className="mobile-nav__group-label">Tools</p>
-          <div className="mobile-nav__list">
-            {TOOL_LINKS.map((item) => (
-              <a
-                key={item.route}
-                href={hashForRoute(item.route)}
-                className="mobile-nav__link"
-                aria-current={route === item.route ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span className="mobile-nav__icon" aria-hidden="true">
-                  <Icon name={item.icon} size={17} />
-                </span>
-                <span className="mobile-nav__copy">
+          <ul className="mobile-nav__list">
+            {[...TOOL_LINKS, ...INFO_LINKS].map((item) => (
+              <li key={item.route}>
+                <a
+                  href={hashForRoute(item.route)}
+                  className="mobile-nav__link"
+                  aria-current={route === item.route ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Icon name={item.icon} size={17} className="mobile-nav__icon" />
                   <span className="mobile-nav__title">{item.label}</span>
                   <span className="mobile-nav__hint">{item.hint}</span>
-                </span>
-                <Icon name="arrowRight" size={15} className="mobile-nav__arrow" />
-              </a>
+                </a>
+              </li>
             ))}
-          </div>
-
-          <p className="mobile-nav__group-label">Reference</p>
-          <div className="mobile-nav__secondary-row">
-            {INFO_LINKS.map((item) => (
-              <a
-                key={item.route}
-                href={hashForRoute(item.route)}
-                className="mobile-nav__pill"
-                aria-current={route === item.route ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                <Icon name={item.icon} size={15} />
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
+          </ul>
         </nav>
-
-        <div className="mobile-nav__footer">
-          <span>Runs locally in your browser</span>
-          <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
-            GitHub <Icon name="external" size={13} />
-          </a>
-        </div>
       </div>
     </header>
   );

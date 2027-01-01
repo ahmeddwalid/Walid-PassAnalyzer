@@ -3,12 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 
 const routes = [
-  { path: '#/analyze', heading: 'How strong is your password?' },
-  { path: '#/generate', heading: 'Randomness' },
-  { path: '#/compare', heading: 'Choose with evidence' },
-  { path: '#/dictionaries', heading: 'Make the local model' },
-  { path: '#/learn', heading: 'The parts that' },
-  { path: '#/privacy', heading: 'What leaves' },
+  { path: '#/analyze', heading: 'Check a password' },
+  { path: '#/generate', heading: 'Generate a password' },
+  { path: '#/compare', heading: 'Compare passwords' },
+  { path: '#/dictionaries', heading: 'Custom dictionaries' },
+  { path: '#/learn', heading: 'Password guide' },
+  { path: '#/privacy', heading: 'Privacy' },
 ];
 
 test.describe('analysis', () => {
@@ -27,9 +27,11 @@ test.describe('analysis', () => {
 
     await input.fill('Tr0ub4dor&3');
     await expect(page.getByRole('heading', { name: 'Fair' })).toBeVisible();
-    await expect(page.getByText('Fastest crack estimate')).toBeVisible();
-    await page.getByRole('button', { name: /explore detailed analysis/i }).click();
-    await expect(page.getByRole('heading', { name: 'Estimated time to crack' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Time to crack' })).toBeVisible();
+    await page.getByRole('button', { name: /show details/i }).click();
+    await expect(
+      page.getByRole('heading', { name: 'How the crack times are estimated' }),
+    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Detected patterns' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Check known breaches' })).toBeVisible();
     expect(errors).toEqual([]);
@@ -60,9 +62,9 @@ test.describe('analysis', () => {
 
     await page.goto('#/analyze');
     await page.getByLabel('Password to analyze').fill('password');
-    await expect(page.getByRole('button', { name: 'Check this candidate' })).toBeVisible();
-    await expect(page.getByText(/FOUND IN THE BREACH CORPUS/i)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Check this candidate' }).click();
+    await expect(page.getByRole('button', { name: 'Check this password' })).toBeVisible();
+    await expect(page.getByText(/found in the breach data/i)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Check this password' }).click();
     await expect(page.getByText(/appears 42 times/i)).toBeVisible();
   });
 
@@ -90,7 +92,7 @@ test.describe('analysis', () => {
 test.describe('generation', () => {
   test('generates a constrained password and a passphrase', async ({ page }) => {
     await page.goto('#/generate');
-    const output = page.locator('.secret-value code');
+    const output = page.locator('.output__value code');
     await expect(output).toHaveText(/.{20}/);
     const recommended = (await output.textContent()) ?? '';
     expect(recommended).toMatch(/[a-z]/);
@@ -107,7 +109,7 @@ test.describe('generation', () => {
     await expect
       .poll(async () => (await output.textContent()) ?? '')
       .toMatch(/^\S+-\S+-\S+-\S+-\S+-\S+$/);
-    await expect(page.getByText('Search-space entropy')).toBeVisible();
+    await expect(page.getByText('Entropy', { exact: true })).toBeVisible();
   });
 });
 
@@ -121,7 +123,7 @@ test.describe('navigation', () => {
       .getByRole('navigation', { name: 'Mobile primary' })
       .getByRole('link', { name: 'Privacy' })
       .click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('What leaves');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Privacy');
     await expect(page.getByRole('navigation', { name: 'Mobile primary' })).toHaveCount(0);
   });
 
@@ -140,7 +142,7 @@ test.describe('accessibility', () => {
       await page.goto(route.path);
       await page.waitForLoadState('networkidle');
       if (route.path === '#/generate') {
-        await expect(page.locator('.secret-value code')).not.toHaveText('');
+        await expect(page.locator('.output__value code')).not.toHaveText('');
       }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
