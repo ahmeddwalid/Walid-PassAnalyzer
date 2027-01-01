@@ -180,6 +180,7 @@ export default function AnalyzerPage() {
   return (
     <div className="page page--analyzer">
       <PageHeader
+        icon="analyze"
         title="Check a password"
         description="See how fast it could be cracked, which parts give it away, and how to fix it. Everything runs in your browser."
       />

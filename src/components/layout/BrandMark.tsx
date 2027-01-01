@@ -2,6 +2,16 @@ interface BrandMarkProps {
   size?: number;
 }
 
+/**
+ * A dial split into the four tool colours, with the needle at the top.
+ * Each arc is a quarter of the ring less a small gap.
+ */
+const ARCS = ['var(--c-analyze)', 'var(--c-generate)', 'var(--c-compare)', 'var(--c-dictionaries)'];
+const RADIUS = 9;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const QUARTER = CIRCUMFERENCE / 4;
+const GAP = 3.2;
+
 export function BrandMark({ size = 28 }: BrandMarkProps) {
   return (
     <svg
@@ -12,20 +22,24 @@ export function BrandMark({ size = 28 }: BrandMarkProps) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="2" y="2" width="32" height="32" rx="8" fill="var(--mark-bg)" />
-      <circle
-        cx="18"
-        cy="18.5"
-        r="7.5"
-        fill="none"
-        stroke="var(--mark-ink)"
-        strokeWidth="2.5"
-        strokeDasharray="36 12"
-        strokeDashoffset="3"
-        strokeLinecap="round"
-      />
-      <path d="M18 7.5v3" stroke="var(--mark-ink)" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="18" cy="18.5" r="2.8" fill="var(--mark-accent)" />
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="var(--mark-bg)" />
+      <g transform="rotate(-90 18 18)">
+        {ARCS.map((color, index) => (
+          <circle
+            key={color}
+            cx="18"
+            cy="18"
+            r={RADIUS}
+            fill="none"
+            stroke={color}
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            strokeDasharray={`${QUARTER - GAP} ${CIRCUMFERENCE - QUARTER + GAP}`}
+            strokeDashoffset={-(index * QUARTER + GAP / 2)}
+          />
+        ))}
+      </g>
+      <circle cx="18" cy="18" r="3" fill="var(--mark-ink)" />
     </svg>
   );
 }

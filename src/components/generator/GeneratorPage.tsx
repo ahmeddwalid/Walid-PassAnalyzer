@@ -37,6 +37,7 @@ export default function GeneratorPage() {
   return (
     <div className="page page--generator">
       <PageHeader
+        icon="generate"
         title="Generate a password"
         description="Random passwords and passphrases from your browser's cryptographic random source. Nothing is stored or sent."
         actions={

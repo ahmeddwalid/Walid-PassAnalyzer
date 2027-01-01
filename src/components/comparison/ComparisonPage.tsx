@@ -178,6 +178,7 @@ export default function ComparisonPage() {
   return (
     <div className="page page--comparison">
       <PageHeader
+        icon="compare"
         title="Compare passwords"
         description="Rank two to six candidates by how many guesses they would take. Results refer to them by letter and never show what you typed."
       />

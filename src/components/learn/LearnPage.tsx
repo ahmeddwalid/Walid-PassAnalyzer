@@ -33,6 +33,7 @@ export default function LearnPage() {
   return (
     <div className="page page--learn">
       <PageHeader
+        icon="learn"
         title="Password guide"
         description="What actually makes an account harder to break into, in line with current NIST and OWASP guidance."
       />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { REPOSITORY_URL } from '../../constants';
 import { hashForRoute } from '../../hooks/useRoute';
+import { toolForRoute } from '../../lib/tool';
 import type { Route, Theme } from '../../types';
 import { Icon, type IconName } from '../Icon';
 import { BrandMark } from './BrandMark';
@@ -15,6 +16,7 @@ interface HeaderProps {
 interface NavEntry {
   route: Route;
   label: string;
+  short?: string;
   hint: string;
   icon: IconName;
 }
@@ -32,8 +34,20 @@ const TOOL_LINKS: NavEntry[] = [
 ];
 
 const INFO_LINKS: NavEntry[] = [
-  { route: 'learn', label: 'Password guide', hint: 'How to choose passwords', icon: 'learn' },
-  { route: 'privacy', label: 'Privacy', hint: 'What leaves your browser', icon: 'shield' },
+  {
+    route: 'learn',
+    label: 'Password guide',
+    short: 'Guide',
+    hint: 'How to choose passwords',
+    icon: 'learn',
+  },
+  {
+    route: 'privacy',
+    label: 'Privacy',
+    short: 'Privacy',
+    hint: 'What leaves your browser',
+    icon: 'shield',
+  },
 ];
 
 export function Header({ route, theme, onToggleTheme }: HeaderProps) {
@@ -70,41 +84,46 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
     };
   }, [menuOpen]);
 
-  const renderLink = (item: NavEntry) => (
-    <a
-      key={item.route}
-      href={hashForRoute(item.route)}
-      className="side-link"
-      aria-current={route === item.route ? 'page' : undefined}
-    >
-      <Icon name={item.icon} size={17} className="side-link__icon" />
-      <span>{item.label}</span>
-    </a>
-  );
-
   return (
-    <header className="sidebar">
-      <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
-        <BrandMark size={28} />
-        <span className="brand__text">
+    <header className="topbar">
+      <div className="topbar__inner">
+        <a className="brand" href={hashForRoute('analyze')} onClick={() => setMenuOpen(false)}>
+          <BrandMark size={30} />
           <span className="brand__name">PassAnalyzer</span>
-          <span className="brand__by">by Walid</span>
-        </span>
-      </a>
+        </a>
 
-      <nav className="sidebar__nav" aria-label="Primary">
-        <p className="sidebar__label">Tools</p>
-        {TOOL_LINKS.map(renderLink)}
-        <p className="sidebar__label">Reference</p>
-        {INFO_LINKS.map(renderLink)}
-      </nav>
+        <nav className="topnav" aria-label="Primary">
+          <ul className="tabs">
+            {TOOL_LINKS.map((item) => (
+              <li key={item.route}>
+                <a
+                  href={hashForRoute(item.route)}
+                  className="tab"
+                  data-tool={toolForRoute(item.route)}
+                  aria-current={route === item.route ? 'page' : undefined}
+                >
+                  <Icon name={item.icon} size={16} className="tab__icon" />
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul className="topnav__links">
+            {INFO_LINKS.map((item) => (
+              <li key={item.route}>
+                <a
+                  href={hashForRoute(item.route)}
+                  className="text-link"
+                  aria-current={route === item.route ? 'page' : undefined}
+                >
+                  {item.short}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div className="sidebar__footer">
-        <p className="sidebar__status">
-          <Icon name="offline" size={15} />
-          <span>Runs on this device. Nothing you type is sent.</span>
-        </p>
-        <div className="sidebar__actions">
+        <div className="topbar__actions">
           <a
             className="icon-button"
             href={REPOSITORY_URL}
@@ -141,7 +160,9 @@ export function Header({ route, theme, onToggleTheme }: HeaderProps) {
                   aria-current={route === item.route ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <Icon name={item.icon} size={17} className="mobile-nav__icon" />
+                  <span className="mobile-nav__icon" data-tool={toolForRoute(item.route)}>
+                    <Icon name={item.icon} size={17} />
+                  </span>
                   <span className="mobile-nav__title">{item.label}</span>
                   <span className="mobile-nav__hint">{item.hint}</span>
                 </a>

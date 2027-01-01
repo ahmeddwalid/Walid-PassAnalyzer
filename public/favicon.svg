@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="Walid PassAnalyzer">
-  <rect x="2" y="2" width="32" height="32" rx="8" fill="#C5F15C"/>
-  <circle cx="18" cy="18.5" r="7.5" fill="none" stroke="#0C0D10" stroke-width="2.5" stroke-dasharray="36 12" stroke-dashoffset="3" stroke-linecap="round"/>
-  <path d="M18 7.5v3" stroke="#0C0D10" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="18" cy="18.5" r="2.8" fill="#0C0D10"/>
+  <rect x="1" y="1" width="34" height="34" rx="10" fill="#0B0F1A"/>
+  <g transform="rotate(-90 18 18)" fill="none" stroke-width="3.4" stroke-linecap="round">
+    <circle cx="18" cy="18" r="9" stroke="#6C9BFF" stroke-dasharray="10.94 45.61" stroke-dashoffset="-1.6"/>
+    <circle cx="18" cy="18" r="9" stroke="#34D9A5" stroke-dasharray="10.94 45.61" stroke-dashoffset="-15.74"/>
+    <circle cx="18" cy="18" r="9" stroke="#FFB23E" stroke-dasharray="10.94 45.61" stroke-dashoffset="-29.88"/>
+    <circle cx="18" cy="18" r="9" stroke="#FF6FA8" stroke-dasharray="10.94 45.61" stroke-dashoffset="-44.02"/>
+  </g>
+  <circle cx="18" cy="18" r="3" fill="#EEF1F8"/>
 </svg>
